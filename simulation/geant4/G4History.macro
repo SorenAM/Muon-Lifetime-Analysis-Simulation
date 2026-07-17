@@ -1,0 +1,40 @@
+/run/verbose 2
+/run/initialize
+/control/execute macros/vis.mac
+/vis/open OGLSQt
+/vis/sceneHandler/create OGLSQt
+/vis/viewer/create ! ! 600x600-0+0
+/vis/viewer/refresh
+/vis/drawVolume
+/vis/scene/create
+/vis/scene/add/volume world -1 -1 none m 0 0 0 0 0 0
+/vis/sceneHandler/attach
+/vis/viewer/set/viewpointVector 1 1 1
+/vis/viewer/refresh
+/vis/viewer/set/style surface
+/vis/viewer/refresh
+/vis/viewer/set/autoRefresh true
+/vis/viewer/refresh
+/vis/scene/add/axes 0 0 0 0.2 m
+/vis/scene/notifyHandlers
+/vis/scene/add/trajectories smooth
+/tracking/storeTrajectory 2
+/vis/scene/notifyHandlers
+/vis/scene/endOfEventAction accumulate 100
+/tracking/storeTrajectory 1
+/control/execute macros/run.mac
+/control/verbose 1
+/run/verbose 1
+/event/verbose 0
+/tracking/verbose 0
+/run/initialize
+/vis/scene/notifyHandlers scene-0
+/run/beamOn 100
+/vis/scene/notifyHandlers scene-0
+/control/execute macros/run.mac
+/control/verbose 1
+/run/verbose 1
+/event/verbose 0
+/tracking/verbose 0
+/run/initialize
+/run/beamOn 100000

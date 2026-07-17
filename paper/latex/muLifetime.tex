@@ -1,0 +1,2775 @@
+\documentclass[12pt,oneside]{report}
+
+% =========================
+% Thesis: Muon lifetime
+% =========================
+
+% ---------- Page layout ----------
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\onehalfspacing % adjust if your department wants double spacing
+
+% ---------- Fonts & typography ----------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc} % safe with pdfLaTeX
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ---------- Math ----------
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{bm}
+\usepackage{slashed}
+\usepackage{physics}
+\usepackage{cancel}
+
+% ---------- Units ----------
+\usepackage{siunitx}
+\sisetup{
+  separate-uncertainty = true,
+  per-mode = symbol,
+  detect-all
+}
+
+% ---------- Figures & tables ----------
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{threeparttable}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{arydshln}
+% Boxes for key results
+\usepackage[many]{tcolorbox}
+\tcbset{
+  colback=white,
+  colframe=black,
+  boxrule=0.6pt,
+  arc=2pt,
+  left=6pt,right=6pt,top=6pt,bottom=6pt
+}
+\newtcolorbox{keyresult}{title=Key Result}
+
+% ---------- Lists ----------
+\usepackage{enumitem}
+\setlist{nosep}
+
+% ---------- TikZ / plots / diagrams ----------
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathmorphing,decorations.pathreplacing,shadings}
+\usepackage{tikz-feynman}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+% Optional (electronics block diagrams):
+% \usepackage{circuitikz}
+% Optional (Feynman diagrams). Auto-layout typically prefers LuaLaTeX:
+% \usepackage[compat=1.1.0]{tikz-feynman}
+
+% ---------- Code listings (for Geant4 code blocks) ----------
+\usepackage{xcolor}
+\usepackage{listings}
+
+\lstdefinestyle{cppthesis}{
+    language=C++,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\bfseries,
+    commentstyle=\itshape,
+    numbers=left,
+    numberstyle=\tiny,
+    stepnumber=1,
+    numbersep=8pt,
+    frame=single,
+    breaklines=true,
+    breakatwhitespace=true,
+    tabsize=4,
+    showstringspaces=false,
+    captionpos=b
+}
+
+% ---------- Stunting ------------
+\newcommand{\strike}[1]{%
+  \setbox0=\hbox{#1}%
+  \rlap{\raisebox{0.45ex}{\rule{\wd0}{0.4pt}}}#1%
+}
+
+% ---------- References / links ----------
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Muon Lifetime: Theory, Experiment, and Simulation},
+  pdfauthor={Søren Muñoz}
+}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% ---------- Bibliography ----------
+\usepackage{csquotes}
+\usepackage[
+  backend=biber,
+  style=numeric-comp,
+  sorting=none,
+  giveninits=true,
+  maxbibnames=99
+]{biblatex}
+\addbibresource{references.bib}
+
+% ---------- Theorems (optional) ----------
+\usepackage{amsthm}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{proposition}{Proposition}[chapter]
+
+% ---------- Common macros ----------
+\newcommand{\Lag}{\mathcal{L}}
+\newcommand{\Ham}{\mathcal{H}}
+\newcommand{\Order}{\mathcal{O}}
+\providecommand{\dd}{\mathrm{d}}
+\providecommand{\ii}{\mathrm{i}}
+\providecommand{\ee}{\mathrm{e}}
+% Metric convention note
+\newcommand{\etasign}{(+,-,-,-)}
+
+% ---------- Equation numbering ----------
+\numberwithin{equation}{chapter}
+
+% ---------- Debuggin --------------
+\errorcontextlines=999
+
+% =========================
+% Document
+% =========================
+\begin{document}
+
+% ---------- Title page ----------
+\begin{titlepage}
+    \thispagestyle{empty}
+    \centering
+
+    \vspace*{0.85in}
+
+    {\huge\bfseries Muon Lifetime\par}
+    \vspace{0.25in}
+    {\Large\bfseries Theory, Experiment, and Simulation\par}
+
+    \vspace{0.45in}
+    \rule{0.72\textwidth}{0.4pt}
+
+    \vspace{0.65in}
+
+    {\Large Søren A. Muñoz\par}
+
+    \vspace{0.65in}
+
+    {\large Bailey College of Science and Mathematics\par}
+    \vspace{0.10in}
+    {\large Department of Physics\par}
+    \vspace{0.10in}
+    {\large California Polytechnic State University, San Luis Obispo\par}
+
+    \vfill
+
+    {\large Undergraduate Senior Project Thesis\par}
+    \vspace{0.12in}
+    {\large Spring 2026\par}
+
+\end{titlepage}
+
+% ---------- Front matter ----------
+\pagenumbering{roman}
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+    This senior project investigates the muon lifetime through three complementary approaches:
+    theoretical calculation, laboratory measurement, and computational simulation. The
+    theoretical component develops the necessary background from relativistic field theory to the
+    effective weak interaction, culminating in the leading-order Fermi-theory prediction
+    \[
+        \Gamma_0 = \frac{G_F^2m_\mu^5}{192\pi^3},
+        \qquad
+        \tau_\mu = \frac{1}{\Gamma_0} \approx 2.2\,\mu\unit{s},
+    \]
+    which explains why the muon lifetime lies on the microsecond scale. The experimental
+    component measures the lifetime of stopped cosmic-ray muons using a plastic scintillator,
+    photomultiplier tube, and analog timing electronics. A binned Poisson likelihood fit to the
+    primary 15-day acquisition run gives
+    \[
+        \hat{\tau}_A = 2.17^{+0.03}_{-0.09}\,\mu\mathrm{s},
+    \]
+    consistent with the accepted value within the extracted uncertainty. A secondary run taken
+    after replacing the preamplifier yields a lower fitted lifetime and larger background,
+    demonstrating the sensitivity of the measurement to the signal-conditioning electronics. The
+    computational component models the detector geometry and stopped-muon event selection in
+    Geant4. The full simulated sample gives
+    \[
+        \tau_{\mathrm{sim}} = 2.199 \pm 0.014\,\mu\mathrm{s}.
+    \]
+    Together, these results show that the same physical quantity can be understood from the
+    formal structure of weak-interaction theory, extracted from real detector data, and recovered
+    under controlled simulation conditions. The agreement between the theoretical expectation,
+    the primary experimental measurement, and the idealized simulation provides a coherent
+    cross-check of the muon lifetime across all three methods.
+
+\clearpage
+
+\chapter*{Acknowledgments}
+    \addcontentsline{toc}{chapter}{Acknowledgments}
+    I gratefully acknowledge the constant and thorough support of my primary research advisor, Thomas D. Gutierrez for his tutelage and guidance throughout my time at Cal Poly. Without the mentorship of Dr. Gutierrez, I would not have so easily found my place in the department, nor would I have been able to discover my love for the theory of particle physics and quantum field theory.\\
+
+    Additionally, I am profoundly grateful for the funding of my time and research since June, 2025 by the two NSF grants under Dr. Gutierrez, NSF-1913374 and NSF-2412377.\\
+
+    I also acknowledge Dr. Themis Mastoridis for the design of the experimental setup, Dr. Chad Miller for guidance in data acquisition and analysis, and Steve Soderberg for coordinating access to departmental equipment and materials.\\
+
+    For the experience and education that I have gained to complete the chapter on computational simulations using Geant4, I would like to acknowledge the opportunity given to me by Dr. Gutierrez to attend the 2025 Geant4 School at the Thomas Jefferson National Laboratory, led and instructed by Dr. Makoto Asai with supplemental tutorials given by Maurizio Ungaro and Dennis Wright.\\
+
+    Lastly, I want to express my gratitude and warm regards to Sanjay Sreejith and Colin (C.J.) DuHamel, my research-partners-in-crime in the Gutierrez group, for their insights and fellowship throughout the year in the making of this senior project.
+
+\tableofcontents
+\listoffigures
+
+\clearpage
+\pagenumbering{arabic}
+
+% =========================
+% 1. Introduction
+% =========================
+\chapter{Introduction}
+    The muon is a heavier, unstable cousin of the electron. Like the electron, it is a charged lepton, but its larger mass allows it to decay through the charged weak interaction. The dominant decay modes are
+    \begin{equation}
+        \mu^- \to e^-+\bar\nu_e+\nu_\mu,
+        \qquad
+        \mu^+ \to e^+ + \nu_e+\bar\nu_\mu.
+    \end{equation}
+    The mean lifetime of the muon is therefore a direct low-energy probe of the weak interaction. The accepted value is
+    \begin{equation}
+        \tau_\mu = 2.1969811(22)\;\unit{\mu s},
+    \end{equation}
+    which provides the reference value used throughout this report~\cite{PDG2024}.
+
+    \section{Three perspectives on the muon lifetime}
+        I do not intend to improve upon the world-average value of the muon lifetime in this project, I would need just a little more funding to do so. Instead, the goal is to understand the same physical quantity from three connected perspectives: theoretical derivation, laboratory measurement, and computational simulation. The muon lifetime is well suited for this because it is both theoretically rich while following a direct path and experimentally accessible. On the theory side, it requires the basic language of relativistic quantum field theory: spinor fields, weak currents, Feynman diagrams, and phase space. On the experimental side, it can be measured with a scintillator, photomultiplier tube, and timing electronics by observing stopped cosmic-ray muons and their delayed decay products. On the computational side, it can be modeled in Geant4 by constructing the detector geometry, transporting muons through matter, and extracting decay-time candidates from simulated events.
+    \section{Roadmap of the report}
+        Chapter~1 is this introduction, welcome!
+
+        Chapter~2 develops the theoretical background needed to calculate the muon lifetime. It begins with the action principle and the Euler--Lagrange equations, then moves from classical fields to relativistic scalar fields, spinor fields, and finally the effective weak interaction responsible for muon decay.
+
+        Chapter~3 describes the experimental measurement. It explains the stopped-muon method, the scintillator and photomultiplier-tube apparatus, the timing chain, the TAC-to-MCA calibration, the binned Poisson likelihood model, and the extraction of the lifetime from the measured decay-time spectra.
+
+        Chapter~4 presents the Geant4 simulation. It describes the detector geometry, primary muon generation, relevant physics processes, truth-level event selection, and the extraction
+        of the lifetime from simulated decay candidates.
+
+        Chapter~5 compares the theoretical, experimental, and simulated results. It summarizes the main findings, discusses the limitations of the measurement, and reflects on what the three approaches reveal about the muon lifetime as both a theoretical and experimental problem.
+
+    \section{Conventions, notation, and values}
+        This report follows standard particle physics conventions unless otherwise stated. These conventions are collected here for reference.
+
+        \subsection{Natural units and constants}
+            Unless explicitly noted otherwise, this work is carried out in natural units with
+            \begin{equation}
+                \hbar = c = 1.
+            \end{equation}
+            In this system, quantities are expressed in powers of energy, typically in electronvolts (eV), MeV, or GeV. Lengths and times are therefore treated as inverse energy scales, and mass, energy, and momentum all carry the same dimensions.
+            \begin{equation}
+                [m] = [E] = [p], \qquad [x] = [t] = [E]^{-1}.
+            \end{equation}
+
+            Factors of \(\hbar\) and \(c\) may be temporarily restored for the purpose of clarity or consistency-checking, but all final expressions and interrim calculations are understood in the natural-unit convention unless otherwise indicated. Electric charge is written in terms of the dimensionless electromagnetic coupling \(e\), with the fine-structure constant given by
+            \begin{equation}
+                \alpha = \frac{e^{2}}{4\pi}
+            \end{equation}
+            in Heaviside--Lorentz units. This choice is standard in relativistic quantum field theory and avoids the appearance of extraneous factors of \(4\pi\) in Maxwell's equations and perturbative amplitudes.
+
+        \subsection{Metric signature and index conventions}
+            Spacetime is taken to be Minkowski space with metric signature
+            \begin{equation}
+                g^{\mu\nu} = \mathrm{diag}(1,-1,-1,-1).
+            \end{equation}
+            Accordingly, the invariant interval is
+            \begin{equation}
+                x^{2} = x^\mu x_\mu = t^{2} - \vb{x}^{2},
+            \end{equation}
+            and the inner product of two four-vectors \(a^\mu\) and \(b^\mu\) is
+            \begin{equation}
+                a\cdot b = a^\mu b_\mu = a^0 b^0 - \vb{a}\cdot \vb{b}.
+            \end{equation}
+
+            Greek indices \((\mu,\nu,\rho,\sigma,\dots)\) indicate spacetime components \((0,1,2,3) = (t, x, y, z)\), while Latin indices \((i,j,k)\) refer only to spatial components \((1,2,3) = (x,y,z)\). Repeated upper and lower indices are summed according to the Einstein summation convention. Four-vectors are written as
+            \begin{equation}
+                x^\mu = (t,\vb{x}), \qquad p^\mu = (E,\vb{p}),
+            \end{equation}
+            so that lowering an index gives
+            \begin{equation}
+                x_\mu = (t,-\vb{x}), \qquad p_\mu = (E,-\vb{p}).
+            \end{equation}
+
+            The partial derivative is written as
+            \begin{equation}
+                \partial_\mu = \frac{\partial}{\partial x^\mu},
+                \qquad
+                \partial^\mu = g^{\mu\nu}\partial_\nu,
+            \end{equation}
+        
+        \subsection{Constants used throughout each case study}
+        \label{subsec:constants-used}
+
+            The physical constants used for comparison throughout this report are summarized in
+            Table~\ref{tab:constants-used}. The listed values are taken from the Particle Data Group and
+            the MuLan lifetime measurement~\cite{PDG2024,MuLan2013}.
+
+            \begin{table}[h]
+                \centering
+                \renewcommand{\arraystretch}{1.25}
+                \begin{tabular}{lll}
+                    \hline
+                    \textbf{Quantity} & \textbf{Symbol} & \textbf{Value used} \\
+                    \hline
+                    Muon mass
+                    & $m_\mu$
+                    & $105.6583755~\unit{MeV}$ \\
+
+                    $W$-boson mass
+                    & $m_W$
+                    & $80.3692~\unit{GeV}$ \\
+
+                    Fermi constant
+                    & $G_{\mathrm F}$
+                    & $1.1663788\times10^{-5}~\unit{GeV^{-2}}$ \\
+
+                    Weak charged-current coupling
+                    & $g$
+                    & $\approx 0.653$ \\
+
+                    Accepted muon mean lifetime
+                    & $\tau_{\mu,\mathrm{PDG}}$
+                    & $2.1969811~\unit{\mu s}$ \\
+                    \hline
+                \end{tabular}
+                \caption{Physical constants and benchmark values used throughout the theoretical, experimental, and simulation case studies.}
+                \label{tab:constants-used}
+            \end{table}
+
+            The weak charged-current coupling is not used as an independent experimental input in the
+            lifetime analysis. Instead, it is quoted for consistency with the tree-level matching relation
+            \[
+                \frac{G_{\mathrm F}}{\sqrt{2}}
+                =
+                \frac{g^2}{8m_W^2},
+            \]
+            which gives
+            \[
+                g
+                =
+                \sqrt{\frac{8m_W^2G_{\mathrm F}}{\sqrt{2}}}
+                \approx 0.653.
+            \]
+
+% =========================
+% 2. Theoretical approach
+% =========================
+\chapter{Theoretical derivation of the muon lifetime}\label{ch:theory}
+    The contents of this chapter wholly encompass my academic journey and discovery of intellectual passions through the course work and research during my time at Cal Poly. My personal goal in the structure of this chapter is to offer my interpretation and insights as a pedagogical approach in neatly bridging Classical Mechanics into introductory Quantum Field Theory. Studying these subjects has further emboldened my fascination of physics and the admiration of the researchers and educators that have come before me to pass on their wisdom in hopes that posterity can accept and appreciate the greatest gifts that nature offers humankind, that is, the opportunity to learn and intimately commune with nature itself.
+    \section{From the action principle to classical field equations}\label{sec:action-principle}
+        \subsection{Variational calculus}
+            The motivation for variational calculus is to address a wide variety of ``minimization'' problems. Just as differential calculus seeks to find a point that minimizes a function, variational calculus seeks a \emph{functional} to minimize a function. Functionals take functions as their input (independent variable(s)) and their output is a number. Our focus is on the subject of path minimization problems.
+
+            Suppose we have two points $(x_1, y_1)$ and $(x_2, y_2)$ in 2-D Cartesian space that are connected somehow by an arbitrary function $y(x)$ that defines the path between the points. We can pose an extension to the true function, another arbitrary function $\varepsilon\eta(x)$ that is the \emph{variation} from what we hope to find as the true function (this is much like the differential $x + dx$).
+
+            \begin{figure}[h]
+            \centering
+            \begin{tikzpicture}[scale=1.0, >=Latex, line cap=round, line join=round]
+
+            % --- Coordinates for endpoints ---
+            \coordinate (A) at (0,0);
+            \coordinate (B) at (8,-3);
+
+            % --- "True" path y(x) (black curve) ---
+            \draw[thick, black]
+                (A) .. controls (1.8,-1.2) and (3.0,-2.8) .. (4.4,-2.0)
+                    .. controls (5.6,-1.3) and (6.8,-2.6) .. (B);
+
+            % --- Varied path (red curve): y(x) + eps eta(x) ---
+            \draw[thick, red!75!black]
+                (A) .. controls (1.5,1.1) and (3.2,0.8) .. (4.2,-0.3)
+                    .. controls (5.2,-1.5) and (6.9,-0.8) .. (B);
+
+            % --- Endpoints as filled dots ---
+            \fill[black] (A) circle (2pt);
+            \fill[black] (B) circle (2pt);
+
+            % --- Labels for endpoints ---
+            \node[left]  at (A) {$(x_1,y_1)$};
+            \node[right] at (B) {$(x_2,y_2)$};
+
+            % --- Labels on curves ---
+            \node[black] at (2.1,-2) {$y(x)$};
+            \node[red!75!black] at (3.0,1.0) {$y(x) + \epsilon\eta(x)$};
+
+            % --- Choose an x-location and compute points on each curve (by eye) ---
+            % You can slide these two points around to reposition the vertical arrow.
+            \coordinate (Ptrue) at (4.2, -2.05);  % point on black curve
+            \coordinate (Pvar)  at (4.2, -0.3);  % corresponding point on red curve
+
+            % --- Vertical double arrow showing eps eta(x) ---
+            \draw[<->, very thick, orange!80!black]
+                (Ptrue) -- (Pvar);
+
+            \node[orange!80!black, right] at ($(Ptrue)!0.5!(Pvar)$) {$\varepsilon\eta(x)$};
+
+            \end{tikzpicture}
+            \caption{A variation of the path $y(x)$ by $\varepsilon\eta(x)$ with fixed endpoints \cite{GoodVibrationsVariationalCalculus}.}
+            \end{figure}
+            \newpage
+            By these means, we can parameterize a family of functions that could be the correct solution. We have the generalized function:
+            \begin{equation}
+                \bar{y}(x) = y(x) + \varepsilon\eta(x)
+                \label{eq:variation-family}
+            \end{equation}
+            such that $\eta$ is the (arbitrary) variation of $y$ but \emph{must} satisfy the conditions:
+
+            $\bullet$ The variation parameter $\eta(x)$ is has fixed endpoints resolving at zero, allowing us to recover the initial function $y(x)$,
+            \begin{equation}
+                \eta(x_1) = \eta(x_2) = 0.
+                \label{eq:fixed-endpoint-variation}
+            \end{equation}
+
+            $\bullet$ The variation parameter $\eta$ is a smooth, twice differentiable function ($\eta,\;\eta',\;\eta''$ are continuous).
+            
+            $\bullet$ The standard spatial derivative operates on Eq.~\ref{eq:variation-family} linearly,
+            \begin{equation}
+                \bar{y}'(x) = y'(x) + \varepsilon\eta'(x).
+                \label{eq:var-fam-linear-diff}
+            \end{equation}
+
+            We turn our attention now to the \emph{functional} $F$ that tells us the sum total variance that our parameterized functions may take:
+            \begin{equation}
+                I = \int_{x_1}^{x_2}\mathrm dx\,F[x, \bar y(x), \bar y'(x)]
+            \end{equation}
+            In order to miminze this expression, differential calculus tells us we need to take the derivative of the expression above and set it equal to zero\footnote{\noindent Arbitrarily this is an \emph{extremum} to be discerned by the second-derivative test, but physically almost always results in a minimum.} In our problem, the true function $y(x)$ is held constant and so is our variance function $\eta(x)$, thus the only thing varied is $\varepsilon$, which is our \emph{extremum point}:
+            \begin{equation}
+                \eval{\frac{\mathrm dI}{\mathrm d\varepsilon}}_{\varepsilon=0}^{} = \eval{\frac{\mathrm d}{\mathrm d\varepsilon}}_{\varepsilon=0}^{}\int_{x_1}^{x_2}\mathrm dx\,F[x,\bar{y}(x), \bar{y}'(x)] = 0
+                \label{eq:stationary_condition}
+            \end{equation}
+            By Leibniz' Rule:
+            \begin{equation}
+                \implies \int_{x_1}^{x_2}\mathrm dx\,\frac{\mathrm d}{\mathrm d\varepsilon}\eval{\left(F[x, \bar y(x), \bar y'(x)]\right)}_{\varepsilon=0} = 0
+            \end{equation}
+            Next we can evaluate the derivative of the functional $F$ with respect to each of its coordinate functions by the chain rule:
+            \[\int_{x_1}^{x_2}\mathrm dx\,\eval{\left(\frac{\partial F}{\partial x}\cdot \cancelto{0}{\frac{\partial x}{\partial \varepsilon}} + \frac{\partial F}{\partial \bar y}\cdot\frac{\partial \bar y}{\partial \varepsilon} + \frac{\partial F}{\partial \bar y'} \cdot \frac{\partial \bar y'}{\partial \varepsilon}\right)}_{\varepsilon=0} = 0\]
+            Evaluating the partial derivatives with respect to Eq.~\ref{eq:variation-family} and Eq.~\ref{eq:var-fam-linear-diff} this evaluates to:
+            \begin{equation}
+                \int_{x_1}^{x_2}\mathrm dx\,\eval{\left(\frac{\partial F}{\partial \bar y}\cdot \eta + \frac{\partial F}{\partial \bar y'}\cdot \eta'\right)}_{\varepsilon=0} = 0
+            \end{equation}
+            An important point to note here, as we defined Eq.~\ref{eq:variation-family} to be the parameterized function $\bar y$ as a variance about the extremum point $\varepsilon$, it is clear that as $\varepsilon \to 0 \implies \bar y = y$. Thus, evaluating $\epsilon=0$ the integral becomes
+            \begin{equation}
+                \boxed{\int_{x_1}^{x_2}\mathrm dx\,\left(\frac{\partial F}{\partial y} \eta + \frac{\partial F}{\partial y'}\eta'\right) = 0}
+                \label{eq:variational-weak-form}
+            \end{equation}
+            This is known as the \textbf{1st Variation (Weak Form)}.
+
+        \subsection{The Euler--Lagrange equation}
+            The 1st Variation is a weaker statement since we still have the our functional integral expressed as a derivative in $y$ and $\eta$. To evaluate this integral, we must conduct integration by parts on Eq.~\ref{eq:variational-weak-form} yielding:
+            \begin{equation}
+                \eval{\frac{\partial F}{\partial y'}\eta}_{x_1}^{x_2} + \int_{x_1}^{x_2}\mathrm dx\,\left(\frac{\partial F}{\partial y} - \frac{\mathrm d}{\mathrm dx}\left(\frac{\partial F}{\partial y'}\right)\right)\eta = 0
+            \end{equation}
+            By the first condition we set in defining Eq.~\ref{eq:fixed-endpoint-variation}, $\eta(x_1) = \eta(x_2) = 0$ the first term drops out. Secondly, by the \emph{Fundamental Lemma of Calculus of Variations} \cite{FLCV}, since $\eta$ was chosen to be a completely arbitrary function, in order for the integral to always satisfy its zero equality, the expression inside the parenthesis \emph{must} equal be identically zero. Thus we are left with the expression:
+            \begin{equation}
+                \boxed{\frac{\partial F}{\partial y} - \frac{\mathrm d}{\mathrm dx}\left(\frac{\partial F}{\partial y'} \right) = 0}
+                \label{eq:E-L-eq}
+            \end{equation}
+            This is the Euler-Lagrange Equation. This equation is important in a multitude of areas of physics, it has the meaning that a functional integral is \emph{minimized} in its behavior under the conditions that it satisfies Eq.~\ref{eq:E-L-eq}. Next, we will move forward to not just spatial defined functionals, but ones that govern space-time.
+
+        \subsection{The Lagrangian and the action functional}
+            Historically, this concept arguably starts with Fermat's Principle (1662), ``The path taken by a light beam traveling between to points minimizes the travel time between those points.'' 100 years later, Euler and his student Lagrange along with the later help of Hamilton rigorized the approach to mechanics and found that was being minimized was not necessarily time, but a quantity called \emph{action}. The action is defined as the functional integral of the Lagrangian.
+            \begin{equation}
+                S[L] \equiv \int \mathrm dt\, L(\mathbf x, \dot{\mathbf x}, t).
+                \label{eq:action-def}
+            \end{equation}
+            The Lagrangian\footnote{An equivalent formulation can be written in Hamiltonian form by introducing the canonical momentum $\mathbf p \equiv \partial L/\partial \dot{\mathbf x}$ and performing a Legendre transform from velocities $\dot{\mathbf x}$ to momenta $\mathbf p$.} is defined as the difference between a system's kinetic energy $(T)$ and its potential energy ($U$):
+            \begin{equation}
+                L(\dot{\mathbf x}, \mathbf x, t) = T(\dot{\mathbf x}) - U(\mathbf x)
+                \label{eq:lagrangian-def}
+            \end{equation}
+            and so it follows that the trajectory of objects with coordinates $(\mathbf x, t)$ that minimizes the action will be the one that solves Eq.~\ref{eq:E-L-eq}:
+            \begin{equation}
+            \frac{\partial L}{\partial \mathbf{x}} - \frac{\mathrm d}{\mathrm dt}\left(\frac{\partial L}{\partial \dot{\mathbf x}}\right) = 0
+            \label{eq:E-L-EoM}
+            \end{equation}
+
+    \section{Building a field from strings}\label{sec:building-a-string-from-fields}
+
+        \subsection{A Lagrangian for a string}
+            Consider a string modeled as $N$ identical 1-D harmonic oscillators (each oscillator is comprised of a particle of mass $m$ with spring constant $k_s$) attatched in series to adjacent particles with a \emph{constraining} spring $k_a$ such that the masses can only move vertically (thereby making this a truly 1-D system \emph{dynamically}). We want to familiarize ourselves with the notation of the $i$th coordinate $\phi_i(t)$ which expresses the \emph{vertical} displacement of the $i$th mass from it's vertical equilibrium position \cite{MooreSMWorkbook}.
+
+            \begin{figure}[h]
+            \centering
+            \begin{tikzpicture}[
+                >=Latex,
+                line cap=round, line join=round,
+                spring/.style={thick,decorate,decoration={coil,aspect=0.45,segment length=4mm,amplitude=2.2mm}},
+                vspring/.style={spring, decoration={coil,aspect=0.45,segment length=4mm,amplitude=2.6mm}},
+                mass/.style={circle, draw=black, thick, minimum size=9mm, shading=ball, ball color=gray!45},
+                dim/.style={thin, black},
+                ]
+
+                % -----------------------
+                % Adjustable geometry
+                % -----------------------
+                \def\xL{0.0}   % x of left mass
+                \def\xM{3.0}   % x of middle mass
+                \def\xR{6.0}   % x of right mass
+
+                \def\yZero{2.6}     % "0" reference line height
+                \def\yBase{-1.0}     % ground line
+
+                \def\yL{1.4}   % y of left mass (phi_{i-1})
+                \def\yM{2.0}   % y of middle mass (phi_{i})
+                \def\yR{3.8}   % y of right mass (phi_{i+1})
+
+                % Mass centers
+                \coordinate (ML) at (\xL,\yL);
+                \coordinate (MM) at (\xM,\yM);
+                \coordinate (MR) at (\xR,\yR);
+
+                % -----------------------
+                % Ground line + zero line
+                % -----------------------
+                \draw[thick] (-1.1,\yBase) -- (8.2,\yBase);
+                \draw[thin]  (-1.1,\yZero) -- (8.2,\yZero);
+                \node[right] at (8.25,\yZero) {$0$};
+
+                % -----------------------
+                % Vertical springs (k_s)
+                % -----------------------
+                % Anchor points on ground directly below masses
+                \coordinate (GL) at (\xL,\yBase);
+                \coordinate (GM) at (\xM,\yBase);
+                \coordinate (GR) at (\xR,\yBase);
+
+                % Draw springs from ground to a point just beneath each mass
+                \draw[vspring] (GL) -- ($(ML)+(0,-0.56)$);
+                \draw[vspring] (GM) -- ($(MM)+(0,-0.65)$);
+                \draw[vspring] (GR) -- ($(MR)+(0,-0.55)$);
+
+                % Label k_s near left vertical spring
+                \node[left, xshift=-2mm] at ($(GL)!0.4!(ML)$) {$k_s$};
+
+                % -----------------------
+                % Masses (balls)
+                % -----------------------
+                \node[mass] (mL) at (ML) {};
+                \node[mass] (mM) at (MM) {};
+                \node[mass] (mR) at (MR) {};
+
+                % tiny connector stubs to suggest attachment (optional)
+                \draw[thick] (mL.south) -- ++(0,-0.25);
+                \draw[thick] (mM.south) -- ++(0,-0.25);
+                \draw[thick] (mR.south) -- ++(0,-0.25);
+
+                % Label m near middle mass
+                \node[left] at ($(MM)+(-0.35,-0.35)$) {$m$};
+
+                % -----------------------
+                % Horizontal (neighbor) springs: left-to-middle and middle-to-right (k_a)
+                % -----------------------
+                % Draw diagonal springs between masses (attach a bit off-center)
+                \draw[spring] ($(ML)+(0.55,0.15)$) -- ($(MM)+(-0.55,0.10)$);
+                \draw[spring] ($(MM)+(0.55,0.25)$) -- ($(MR)+(-0.55,0.00)$);
+
+                % Leftmost "continuation" spring (to indicate chain continues)
+                \draw[spring] ($(ML)+(-0.55,0.15)$) -- ++(-1.2,0);
+
+                % Label k_a near the left diagonal spring
+                \node[above, xshift=-2.2mm] at ($(ML)!0.55!(MM)+(0.0,0.25)$) {$k_a$};
+
+                % -----------------------
+                % Displacements phi_{i-1}, phi_{i}, phi_{i+1}
+                % -----------------------
+
+                % Left displacement arrow, centered down to left mass
+                \draw[dim,->] (\xL,\yZero) -- (\xL,\yL);
+                \node[left] at (\xL,{0.55*(\yZero+\yL)}) {$\phi_{i-1}$};
+
+                % Middle displacement arrow: from zero line down to middle mass
+                \draw[dim,->] (\xM+1.05,\yZero) -- (\xM+1.05,\yM);
+                \node[right] at (\xM+1.15,{0.5*(\yZero+\yM)}) {$\phi_{i}$};
+                \draw[dim] (\xM+0.65,\yM) -- (\xM+1.45, \yM);
+
+                % Right displacement arrow: from zero line up to right mass
+                \draw[dim,->] (\xR+0.95,\yZero) -- (\xR+0.95,\yR);
+                \node[right] at (\xR+0.95,{0.5*(\yZero+\yR)}) {$\phi_{i+1}$};
+                \draw[dim] (\xR+0.55,\yR) -- (\xR+1.35, \yR);
+
+                % -----------------------
+                % Delta x bracket at top between middle and right "lattice sites"
+                % -----------------------
+                \draw[dim,<->] (\xM,\yR+0.8) -- (\xR,\yR+0.8);
+                \node[above] at ({0.5*(\xM+\xR)},\yR+0.85) {$\Delta x$};
+
+                % Vertical guide lines up to delta-x bracket (like the figure)
+                \draw[dim, dashed] (\xM,\yZero) -- (\xM,\yR+0.85);
+                \draw[dim, dashed] (\xR,\yZero) -- (\xR,\yR+0.85);
+
+            \end{tikzpicture}
+            \caption{Three masses along the string, centered on the $i$th mass. A vertical spring would be at equilibrium if its mass were centered on the $0$--line.}
+            \end{figure}
+
+            \noindent This system has total kinetic energy (this is still a classical system):
+            \[T = \frac{1}{2}\sum_{i}m\dot{\phi}_i^2\]
+            and the classical potential energy from each \emph{vertical} spring ($k_s$):
+            \[U = \frac{1}{2}\sum_{i}k_s\phi_i^2.\]
+            Now, each mass $\phi_i$ and it's nearest neighbor $\phi_{i+1}$ are connected by their shared horizontal constraining spring, this will still count towards the systems total potential energy. To solve for this contribution by $k_a$, we use the Pythagorean theorem such that the hypotenuse component contribution, say, $k_a\xi^2 = k_a[(\phi_i - \phi_{i-1})^2 + \Delta x^2]$. To ensure we begin at one end of the chain of masses and don't subtract into a negative index, let's take out the first term from the vertical potential energy $\tfrac{1}{2}k_s\phi_i^2$ and the kinetic energy $\tfrac{1}{2}m\dot{\phi}_1^2$. Therefore we can write out Lagrangian for the system as:
+
+            \begin{equation}
+                L = \frac{1}{2}m\dot{\phi}_1^2 - \frac{1}{2}k_s\phi_1^2 + \sum_{i = 2}^{N}\left(\frac{1}{2}m\dot{\phi}_i^2 - \frac{1}{2}k_s\phi_i^2 - \frac{1}{2}k_a(\phi_i - \phi_{i-1})^2\right).
+                \label{eq:Lag-spring-string-full}
+            \end{equation}
+            We now wish to take this discrete chain of particles as a string to the continuum.
+            \newpage
+            We can simplify Eq.~\ref{eq:Lag-spring-string-full} by multiplying through\footnote{Multiplying or dividing the Lagrangian by a constant factor does not affect the trajectory set by initial conditions that will minimize its integral nor the E-L equations.} by $\Delta x / m$ and taking the continuum limit as $\Delta x \to 0$ and $\phi_i \equiv \phi(x_i) \to \phi(x)$.\\
+            First, we make some definitions. We call $\rho \equiv m/\Delta x$ to be the strings linear mass density, $\kappa \equiv k_a\Delta x$ to be the minimum tension force exerted by the connecting springs, and finally $\sigma \equiv (k_s/m)^{1/2}$ to be any one masses angular frequency (due to it's own vertical spring). Now we can write equation Eq.~\ref{eq:Lag-spring-string-full} in the following \emph{continuum} form:
+            \begin{equation}
+                L = \int \mathrm dx\,\left(\frac{1}{2}\dot\phi^2 - \frac{1}{2}\frac{\kappa}{\rho}\left(\frac{\partial \phi}{\partial x}\right)^2 - \frac{1}{2}\sigma^2\phi^2\right),
+            \end{equation}
+            where the integral has replaced the sum and the derivative replaces the difference\footnote{See Appendix \textbf{A} for a more detailed approach.}. We can consider the ratio $\kappa/\rho$ to be a non-interacting traveling constant that is intrinsic to the \emph{strength} of the field. The action for this (now we can call it a) field is:
+            \begin{equation}
+                S = \int \mathrm dx\,\mathrm dt\,\left(\frac{1}{2}\dot\phi^2 - \frac{1}{2}\frac{\kappa}{\rho}\left(\frac{\partial \phi}{\partial x}\right)^2 - \frac{1}{2}\sigma^2\phi^2\right).
+            \end{equation}
+            
+        \subsection{From strings to fields}
+            We can now generalize the 1-D field action to one of three dimensions. In the string model of the previous section, we considered $\phi$ to represent a vertical displacement of a tiny point along the string, but now we will abstract to the concept of a \emph{field element} that acts moreso as a positional vector of the field itself (almost like a fluid's pressure or temperature at a given point). The generalization of the action in 3-D is:
+            \begin{equation}
+                S = \int \mathrm d^4x\, \left(\frac{1}{2}\dot\phi^2 - \frac{1}{2}v_0^2\left({\nabla\phi}\right)^2 - \frac{1}{2}\sigma^2\phi^2\right)
+            \end{equation}
+            where $v_0$ would be akin to the speed of the waves in the field, $\mathrm d^4x$ is the differential volume element in four-dimensional spacetime ($\mathrm dt\,\mathrm d^3\vb x$), and $\laplacian{\phi}$ is the Laplacian operator. Now, if we take $v_0 = c = 1$ (the speed of light in our natural units), then the first two terms simplify to the tensor expression:
+            \begin{align*}
+                \dot{\phi}^2 - \left(\nabla\phi\right)^2
+                &=
+                \left(\frac{\partial \phi}{\partial t}\right)^2
+                - \left(\frac{\partial \phi}{\partial x}\right)^2
+                - \left(\frac{\partial \phi}{\partial y}\right)^2
+                - \left(\frac{\partial \phi}{\partial z}\right)^2 \\
+                &=
+                g^{\mu\nu}\partial_\mu\phi\,\partial_\nu\phi
+                =
+                \partial^\mu\phi\,\partial_\mu\phi.
+            \end{align*}
+            and thusly our action becometh:
+            \begin{equation}
+                S = \int \mathrm d^4x\, \left(\frac{1}{2}\partial^\mu\phi\partial_\mu\phi - \frac{1}{2}\sigma^2\phi^2\right) = \int \mathrm d^4x\,\Lag
+                \label{eq:scalar-field-action}
+            \end{equation}
+            Where $\Lag$ is a relativistic scalar function called the \emph{Lagrangian Density}\footnote{Because this is a tensor equation, it is a possible frame-independent (covariant) law of physics describing a three-dimensional relativistic wave.}. I will also simply state\footnote{A full derivation is included in Appendix~\ref{appsec:derive-field-euler-lagrange}} that the Euler-Lagrange equation of motion\footnote{Which is really just the classical field generalization of equation~\ref{eq:E-L-EoM}} for this field is:
+            \begin{equation}
+                \pdv{\Lag}{\phi} - \partial_\mu \left(\pdv{\Lag}{(\partial_\mu \phi)}\right)=0.
+                \label{eq:E-L-field}
+            \end{equation}
+
+        \subsection{Noether's theorem and conserved currents}
+
+            Up to this point, we have developed the machinery of the action principle and the Euler--Lagrange equations for both particles and fields. A natural question now arises: why is this formulation so powerful, and why do we care?
+            The answer is beautiful in its subtlety. The action formulation of physics makes symmetries manifest through putting space and time on equal-footing; Noether's theorem provides a direct and systematic connection between symmetries and conservation laws.
+
+            \paragraph{Statement of the theorem.}
+            If the action is invariant under a continuous transformation of the fields, then there exists a corresponding conserved current.
+            \\
+
+            Rather than presenting this as an abstract statement, it is more useful to treat Noether's 
+            theorem as a procedure.
+
+            \paragraph{Noether's procedure.}
+            Given a Lagrangian density $\mathcal L(\phi, \partial_\mu \phi)$:
+
+            \begin{enumerate}
+                \item Propose a continuous transformation of the elements of field,
+                \begin{equation}
+                    \phi(x) \rightarrow \phi(x) + \delta \phi(x),
+                \end{equation}
+                where $\delta$ is a small parameter.
+
+                \item Compute the variation of the Lagrangian,
+                \begin{equation}
+                    \delta \mathcal L 
+                    =
+                    \frac{\partial \mathcal L}{\partial \phi}\,\delta \phi
+                    +
+                    \frac{\partial \mathcal L}{\partial (\partial_\mu \phi)}\,\delta (\partial_\mu \phi).
+                \end{equation}
+
+                \item Use the identity
+                \begin{equation}
+                    \delta (\partial_\mu \phi) = \partial_\mu (\delta \phi),
+                \end{equation}
+                and rearrange the result using integration by parts.
+
+                \item If the transformation is a symmetry of the action, then the change in the 
+                Lagrangian can be written as a total derivative,
+                \begin{equation}
+                    \delta \mathcal L = \partial_\mu K^\mu.
+                \end{equation}
+
+                \item Using the Euler--Lagrange equations, we find that the quantity
+                \begin{equation}
+                    j^\mu 
+                    =
+                    \frac{\partial \mathcal L}{\partial (\partial_\mu \phi)}\,\delta \phi
+                    - K^\mu
+                \end{equation}
+                satisfies the continuity equation
+                \begin{equation}
+                    \partial_\mu j^\mu = 0.
+                \end{equation}
+            \end{enumerate}
+
+            This $j^\mu$ is called a \emph{conserved current}\footnote{For a brief example that expands upon the idea of conserved currents in spacetime translations, see Appendix~\ref{appsec:noethers-spacetime}.}. The time component defines a conserved charge which is constant in time
+            \begin{equation}
+                Q = \int \mathrm d^3x \, j^0.
+            \end{equation}
+
+            \paragraph{Physical interpretation.}
+            Noether's theorem is a deep and innate principle of physics:
+
+            \begin{center}
+            \emph{continuous symmetries of nature correspond to conserved quantities.}
+            \end{center}
+
+            \noindent Time translation symmetry leads to conservation of energy, spatial translation symmetry to conservation of momentum, and internal symmetries to conserved charges.
+            In the context of quantum field theory, this connection lays the entire foundation for everything following. The conserved currents that arise from symmetries determine the interaction structure of the theory. In particular, the weak interaction responsible for muon decay is governed by a conserved vector--axial (V--A) current, which will be covered in Section~\ref{subsec:v-a-structure}.
+
+    \section{Relativistic scalar field theory}
+
+        \subsection{Klein--Gordon Lagrangian and equation of motion}
+            We now return to the relativistic scalar field introduced in the previous section. For a free real scalar field, the Lagrangian density is
+            \begin{equation}
+                \Lag = \frac{1}{2}\partial_\mu \phi\,\partial^\mu \phi - \frac{1}{2}\sigma^2\phi^2,
+                \label{eq:free-scalar-lag}
+            \end{equation}
+            where, for the moment, $\sigma$ is simply a constant with dimensions of inverse length (or mass in natural units). The Euler--Lagrange equation for a field is
+            \begin{equation}
+                \pdv{\Lag}{\phi} - \partial_\mu\left(\pdv{\Lag}{(\partial_\mu \phi)}\right)=0.
+                \label{eq:EL-field-scalar}
+            \end{equation}
+
+            We are considering the Lagrangian density $\Lag$ to be a function of five independent quantities. What are the five objects? Count them in Eq.~\eqref{eq:free-scalar-lag}:
+            \[
+            \phi,\;\partial_t\phi,\;\partial_x\phi,\;\partial_y\phi,\;\partial_z\phi.
+            \]
+            The Euler--Lagrange equations simply relate derivatives of $\Lag$ with respect to these quantities. Let us apply Eq.~\eqref{eq:EL-field-scalar} to Eq.~\eqref{eq:free-scalar-lag}. The first term is straightforward:
+            \begin{equation}
+                \pdv{\Lag}{\phi}
+                =
+                \pdv{}{\phi}\left(-\frac{1}{2}\sigma^2\phi^2\right)
+                =
+                -\sigma^2\phi.
+            \end{equation}
+            The second term is a bit less immediate, but the result is
+            \begin{equation}
+                \pdv{\Lag}{(\partial_\mu\phi)} = \partial^\mu\phi.
+            \end{equation}
+            Therefore,
+            \begin{equation}
+                \partial_\mu\left(\pdv{\Lag}{(\partial_\mu\phi)}\right)
+                =
+                \partial_\mu\partial^\mu\phi,
+            \end{equation}
+            and the Euler--Lagrange equation becomes
+            \begin{equation}
+                \partial_\mu\partial^\mu\phi + \sigma^2\phi = 0.
+                \label{eq:KG-sigma}
+            \end{equation}
+
+            This is the relativistic wave equation obeyed by a free scalar field with a nonzero mass-like term. In expanded form, using the metric signature $\etasign$,
+            \begin{equation}
+                \left(\partial_t^2 - \nabla^2 + \sigma^2\right)\phi = \left(\Box + \sigma^2\right)\phi = 0
+            \end{equation}
+            in natural units $c=1$, where $\Box$ is the space-time elevated version of the Laplacian called the \emph{D'Alembertian}.
+
+        \subsection{Plane-wave solutions and the dispersion relation}
+            So far, we have derived the free scalar-field equation of motion, Eq.~\eqref{eq:KG-sigma}. It is important to ask what kind of functions actually \emph{solve} this second-order partial differential equation. Much like a standard Newtonian system, the simplest solutions are plane-waves! First, we define the four-wavevector as
+            \[ k^\mu = (\omega,\mathbf k), \qquad k_\mu = (\omega,-\mathbf k), \]
+            One may write a real solution as
+            \begin{equation}
+                \phi(t,\mathbf x) = A\cos(k_\mu x^\mu + \theta_0)
+                = A\cos(\omega t - \mathbf k\cdot \mathbf x + \theta_0),
+                \label{eq:real-plane-wave}
+            \end{equation}
+            though in practice it is often cleaner to work with the complex form
+            \begin{equation}
+                \phi(x) \propto e^{-ik_\mu x^\mu}.
+                \label{eq:complex-plane-wave}
+            \end{equation}
+            Substituting either form into Eq.~\eqref{eq:KG-sigma} gives the dispersion relation
+            \begin{equation}
+                k_\mu k^\mu = \omega^2 - \abs{\mathbf k}^2 = \sigma^2.
+                \label{eq:dispersion-sigma}
+            \end{equation}
+
+            We also know that $\abs{\mathbf k}$ is related to the wavelength by
+            \begin{equation}
+                \abs{\mathbf k} = \frac{2\pi}{\lambda}.
+            \end{equation}
+            Now comes the important physical step. If these plane-wave modes are to describe the free propagation of a quantum particle, then the de Broglie relations tell us that
+            \begin{equation}
+                E = \hbar\omega,
+                \qquad
+                \mathbf p = \hbar \mathbf k.
+                \label{eq:deBroglie-rel}
+            \end{equation}
+            In four-vector form this is
+            \begin{equation}
+                p^\mu = \hbar k^\mu.
+            \end{equation}
+            Multiplying Eq.~\eqref{eq:dispersion-sigma} by $\hbar^2$ then gives
+            \begin{equation}
+                p_\mu p^\mu = \hbar^2 k_\mu k^\mu = \hbar^2\sigma^2.
+            \end{equation}
+            But for a relativistic particle,
+            \begin{equation}
+                p_\mu p^\mu = m^2
+            \end{equation}
+            in natural units. Therefore we identify
+            \begin{equation}
+                \sigma = m
+                \qquad (c=\hbar=1),
+            \end{equation}
+            or more generally
+            \begin{equation}
+                \sigma = \frac{mc}{\hbar}.
+            \end{equation}
+
+        \subsection{The Klein--Gordon equation}
+            These relations fit neatly into our field model. The Lagrangian density we have constructed describes a field whose plane-wave solutions satisfy the relativistic energy--momentum relation for a particle of mass $m$. In that sense, the field really does describe spin-0 quanta with nonzero mass.
+
+            It is also worth pausing to appreciate the conceptual payoff of the earlier string analogy: the restoring term that entered as an intrinsic oscillation scale now reappears as the field's mass term. Relabeling $\sigma \to m$ in natural units, the free scalar Lagrangian density becomes
+            \begin{equation}
+                \Lag = \frac{1}{2}\partial_\mu \phi\,\partial^\mu \phi - \frac{1}{2}m^2\phi^2.
+                \label{eq:KG-lag}
+            \end{equation}
+            Applying the field Euler--Lagrange equation once more yields
+            \[
+            \left(\partial_\mu\partial^\mu + m^2\right)\phi = 0.
+            \]
+            This is the Klein--Gordon equation for a free real scalar field of mass $m$ in natural units. Restoring $c$ and $\hbar$ gives
+            \[
+            \left(\frac{1}{c^2}\partial_t^2 - \nabla^2 + \frac{m^2c^2}{\hbar^2}\right)\phi = 0.
+            \]
+
+            This is the simplest relativistic field equation for a massive particle. Historically it was an important first attempt at relativistic quantum theory, and conceptually it remains invaluable because it shows, in the cleanest possible setting, how a field equation can encode both wave propagation and particle mass.
+
+        \subsection{Canonical quantization and particle interpretation}
+            At the classical level, Eq.~\eqref{eq:KG-lag} describes an ordinary field $\phi(x)$ spread over spacetime. To interpret this field quantum mechanically, following the standard canonical quantization treatment of the free scalar field \cite{PeskinSchroeder1995}, we promote $\phi$ and its conjugate momentum to operators acting on a Hilbert space\footnote{For a quantum field, the relevant Hilbert space is usually a \emph{Fock space}: a space built from the vacuum state by applying creation operators, allowing states with zero, one, two, or more particle excitations of the field.}. The conjugate momentum is defined by
+            \begin{equation}
+                \pi(x) \equiv \pdv{\Lag}{(\partial_0\phi)} = \dot{\phi}(x).
+            \end{equation}
+            Canonical quantization then imposes spacelike (equal-time) commutation relations,
+            \begin{equation}
+                [\hat{\phi}(t,\mathbf x),\hat{\pi}(t,\mathbf y)] = i\delta^{(3)}(\mathbf x-\mathbf y),
+            \end{equation}
+            with all other spacelike commutators vanishing. The field operator is expanded in plane-wave modes,
+            \begin{equation}
+                \hat{\phi}(x)
+                =
+                \int \frac{d^3p}{(2\pi)^3}\frac{1}{\sqrt{2E_{\mathbf p}}}
+                \left(
+                    \hat a_{\mathbf p}\,e^{-ip\cdot x}
+                    +
+                    \hat a^\dagger_{\mathbf p}\,e^{ip\cdot x}
+                \right),
+                \qquad
+                E_{\mathbf p}=\sqrt{\mathbf p^2+m^2},
+                \label{eq:field-mode-expansion}
+            \end{equation}
+            where $\hat a^\dagger_{\mathbf p}$ and $\hat a_{\mathbf p}$ are creation and annihilation operators. In this picture, the field is no longer merely a continuous wave amplitude: it is an operator-valued object whose normal modes create and destroy individual quanta. A free real scalar field therefore describes a collection of spin-0 particles of mass $m$.
+
+            This viewpoint is the first genuine bridge from classical field theory to quantum field theory. The field is fundamental, and what we call ``particles'' appear as quantized excitations of that field.
+
+        \subsection{The Feynman Propagator of the spin--0 scalar field}
+            Once the field has been quantized, an immediately useful object is the vacuum expectation value of two field operators. Since field operators at different spacetime points do not generally commute, we introduce the time-ordering operator $T\{\cdots\}$. For two field operators, it is defined by
+            \begin{equation}
+                T\{\hat{\phi}(x)\hat{\phi}(y)\} = \begin{cases} \hat{\phi}(x)\hat{\phi}(y), & x^0 > y^0, \\[0.4em] \hat{\phi}(y)\hat{\phi}(x), & y^0 > x^0. \end{cases} \label{eq:time-ordering-def}
+            \end{equation}
+            The time-ordered two-point function is defined by
+            \begin{equation}
+                \Delta_F(x-y)
+                \equiv
+                \bra{0}T\{\hat{\phi}(x)\hat{\phi}(y)\}\ket{0}.
+                \label{eq:Feynman-prop-def}
+            \end{equation}
+            This quantity is called the \emph{Feynman propagator}. Physically, it gives the amplitude for a scalar excitation to propagate from one spacetime point to another.
+
+            For the free Klein--Gordon field, the propagator may be written in momentum space as \cite{PeskinSchroeder1995}
+            \begin{equation}
+                \Delta_F(x-y)
+                =
+                \int \frac{d^4p}{(2\pi)^4}\,
+                \frac{i\,e^{-ip\cdot (x-y)}}{p^2-m^2+i\epsilon}.
+                \label{eq:scalar-propagator}
+            \end{equation}
+            Equivalently, it is the Green's function of the Klein--Gordon operator:
+            \begin{equation}
+                \left(\partial_\mu\partial^\mu + m^2\right)\Delta_F(x-y)
+                =
+                -\,i\,\delta^{(4)}(x-y).
+            \end{equation}
+
+            This is precisely why the propagator becomes so important in interacting quantum field theory. Once interactions are turned on, internal lines in Feynman diagrams are built from these free-field propagators. The role that the propagator plays is tantamount; it is the mathematical object that carries a particle between interaction vertices. With that in hand, we can now move from free scalar fields to the spinor fields actually relevant for electrons and muons.
+
+    \section{Relativistic spinor field theory}
+        The scalar field theory developed in the previous section is the simplest possible relativistic quantum field, but it lacks the capacity to describe many of the relevant fields and particles therein composed as needed for this thesis. Of course, we are concerned with muons that are spin--$1/2$ fermions, so their free-particle equation of motion must be first order in spacetime derivatives and must act on multi-component spinor wavefunctions. This is the beauty of the Dirac equation. The goal of this section is to introduce the puzzles pieces needed to discuss, derive, and make sense of the muon-decay calculation: Dirac spinors, the Dirac Lagrangian, spin sums, and the fermion propagator \cite{MooreSMWorkbook,GriffithsParticles2008,PeskinSchroeder1995}.
+
+        \subsection{Dirac equation from a Lagrangian density}
+            The free Dirac field is described by the Lagrangian density
+            \begin{equation}
+                \Lag_{\mathrm D}
+                = \bar\psi\left(i\gamma^\mu\partial_\mu - m\right)\psi,
+                \label{eq:dirac-lag}
+            \end{equation}
+            where $\psi(x)$ is a four-component spinor field and $\bar\psi \equiv \psi^\dagger\gamma^0$ defines the Dirac adjoint\footnote{The gamma matrixes $\gamma^\mu$ are a fascinating topic of their own, a brief overview of their relevancy to this theory is discussed further in Appendix~\ref{appsec:gamma-matrices}}. In applying the Euler--Lagrange equations, $\psi$ and $\bar\psi$ are treated as independent fields. Varying Eq.~\eqref{eq:dirac-lag} with respect to $\bar\psi$ gives
+            \begin{equation}
+                \pdv{\Lag_{\mathrm D}}{\bar\psi}
+                - \partial_\mu\left[\pdv{\Lag_{\mathrm D}}{(\partial_\mu\bar\psi)}\right]
+                =0.
+            \end{equation}
+            Since the Lagrangian contains no derivative of $\bar\psi$, this immediately gives
+            \begin{equation}
+                \left(i\gamma^\mu\partial_\mu-m\right)\psi = 0.
+                \label{eq:dirac-eq}
+            \end{equation}
+            This is the Dirac equation. Physicists are lazy, so using the Feynman slash notation, where $\slashed{\partial}\equiv\gamma^\mu\partial_\mu$, it is written more compactly as
+            \begin{equation}
+                \left(i\slashed{\partial}-m\right)\psi=0.
+            \end{equation}
+            For our purposes, a brief digression will be helpful to write this equation in an equivalent and more utilitious form using a plane-wave ansatz.
+            For a free particle of four-momentum $p^\mu$, we look for plane-wave solutions of the form
+            \begin{equation}
+                \psi(x)=u_s(p)e^{-ip\cdot x},
+            \end{equation}
+            where $u_s(p)$ is a constant spinor that encodes the spin and momentum information of our plane-wave. Acting on this solution with the derivative gives
+            \begin{equation}
+                \partial_\mu\psi(x) = -ip_\mu u_s(p)e^{-ip\cdot x}.
+            \end{equation}
+            Substituting this into Eq.~\eqref{eq:dirac-eq} gives
+            \begin{align*}
+                \left(i\gamma^\mu\partial_\mu-m\right)\psi(x) &= \left(i\gamma^\mu(-ip_\mu)-m\right)u_s(p)e^{-ip\cdot x} \\ &= \left(\gamma^\mu p_\mu-m\right)u_s(p)e^{-ip\cdot x} \\ &= \left(\slashed p-m\right)u_s(p)e^{-ip\cdot x} = 0.
+            \end{align*}
+            Since the exponential factor is nonzero, the positive-energy spinor $u_s(p)$ must satisfy
+            \begin{equation}
+                \left(\slashed p-m\right)u(p)=0,
+                \label{eq:u-dirac-eq}
+            \end{equation}
+            while the negative-energy, antiparticle solutions are written $v_s(p)$ and satisfy
+            \begin{equation}
+                \left(\slashed p+m\right)v(p)=0.
+                \label{eq:v-dirac-eq}
+            \end{equation}
+            The most important spinor identities for unpolarized decay calculations are the spin sums
+            \begin{equation}
+                \sum_s u_s(p)\bar u_s(p)=\slashed p+m,
+                \qquad
+                \sum_s v_s(p)\bar v_s(p)=\slashed p-m.
+                \label{eq:dirac-spin-sums}
+            \end{equation}
+            The label $s$ denotes the spin state.
+            These spinor identities are going to be very important in helping us convert certain matrix elements into gamma-matrix traces. This means that expressions of the form of spin-averaged sums can be rewritten as traces,
+            \[
+                \sum_{\mathrm{spins}} |\mathcal M|^2
+                \longrightarrow
+                \operatorname{Tr}\!\left[
+                    (\slashed p_1+m_1)\Gamma_1
+                    (\slashed p_2+m_2)\Gamma_2
+                    \cdots
+                \right],
+            \]
+            where the $\Gamma_i$ represent the gamma-matrix structures appearing in the interaction
+            vertices. This is the practical reason traces are so useful: they replace explicit spinor
+            components with Lorentz-covariant algebraic expressions involving momenta, masses, and
+            gamma matrices \cite{PeskinSchroeder1995}.
+
+        \subsection{Free Dirac field quantization and the Dirac propagator}
+            
+            Free fields describe particles that propagate without influencing one another. The quantized Dirac field is expanded in creation and annihilation operators as
+            \begin{equation}
+                \psi(x)=
+                \frac{1}{\sqrt{2E_{\mathbf p}}}\sum_s\int \frac{\dd^3\mathbf p}{(2\pi)^3}\,
+                \left[
+                    u_s(p)\hat a_{s,\mathbf p}(\mathbf p)e^{-ip\cdot x}
+                    +
+                    v_s(p)\hat b_{s,\mathbf p}^\dagger(\mathbf p)e^{ip\cdot x}
+                \right].
+                \label{eq:dirac-field-expansion}
+            \end{equation}
+            The operator $\hat a_{s,\mathbf p}^\dagger$ creates a fermion with 3-momentum $\mathbf p$ and $\hat b_{s,\mathbf p}^\dagger$ creates the corresponding antifermion. Because electrons and muons are fermions, the field operators obey anticommutation relations rather than regular commutation relations. For equal-time fermions,
+            \begin{equation}
+                \left\{\hat\psi_a(t,\mathbf x),\hat\psi_b^\dagger(t,\mathbf y)\right\}
+                = \delta_{ab}\delta^{(3)}(\mathbf x-\mathbf y),
+                \label{eq:dirac-anticommutator}
+            \end{equation}
+            with all other equal-time anticommutators vanishing\footnote{Note the nuanced distinction between the discrete Kronecker-delta $\delta_{ab}$ and continuous $n$-dimensional Dirac-delta $\delta^{(n)}$ functions.}. This anticommutation structure is the sneaky (and very clever) QFT statement of the Pauli exclusion principle!
+
+            Just as the scalar propagator is the Green's function for the Klein--Gordon operator, the Dirac propagator is the Green's function for the Dirac operator \cite{PeskinSchroeder1995}:
+            \begin{equation}
+                \left(i\slashed{\partial}_x-m\right)S_F(x-y)
+                = i\delta^{(4)}(x-y).
+                \label{eq:dirac-prop-green}
+            \end{equation}
+            In momentum space this propagator is
+            \begin{equation}
+                S_F(x-y)
+                =
+                \int\frac{\dd^4p}{(2\pi)^4}
+                \frac{i(\slashed p+m)}{p^2-m^2+i\epsilon}
+                e^{-ip\cdot(x-y)}.
+                \label{eq:dirac-prop}
+            \end{equation}
+            Internal fermion lines in Feynman diagrams are represented by this intimidating object. In the muon-decay calculation discussed in this chapter, however, the tree-level diagram is simple enough that only external spinors and the effective weak-interaction vertex are needed explicitly.
+
+    \section{Interactions and decay rates}\label{sec:interactions-and-decay}
+        Decays require interactions in some manner. For our working theory, this comes as a term in the Lagrangian that couples fields together and allows one initial state to evolve into several final-state particles. The purpose of this section is to discuss the decay machinery needed for the muon lifetime calculation \cite{GriffithsParticles2008,PeskinSchroeder1995}.
+
+        \subsection{Interaction picture and the S-matrix}
+            In perturbative quantum field theory, the Lagrangian is separated into a free part and an interaction part,
+            \begin{equation}
+                \Lag = \Lag_0 + \Lag_{\mathrm{int}}.
+            \end{equation}
+            The free part defines the particle states and propagators, while $\Lag_{\mathrm{int}}$ determines how fields meet at vertices. The object (linear map) that connects an initial state $\ket{i}$ in the distant past to a final state $\ket{f}$ in the distant future is the $S$-matrix,
+            \begin{equation}
+                S_{fi}=\bra{f}S\ket{i}.
+            \end{equation}
+            The $S$-matrix encodes the probability amplitude for a chosen set of incoming particles to evolve into a chosen set of outgoing particles. It is conventional to separate off the identity contribution, which corresponds to no scattering or decay, by writing
+            \begin{equation}
+            S = \mathbb I+iT.
+            \end{equation}
+            The invariant matrix element $\mathcal M$ is defined by stripping off the overall energy-momentum conserving delta function,
+            \begin{equation}
+                \bra{f}iT\ket{i}
+                = i(2\pi)^4\delta^{(4)}\!\left(p_i-p_f\right)\mathcal M.
+                \label{eq:M-def}
+            \end{equation}
+            The quantity $\mathcal M$ contains all of the \emph{dynamical} information for the process, while the delta function enforces conservation of total four-momentum between the initial and final states.
+
+        \subsection{Fermi's Golden Rule and phase space}
+            A decay rate is the transition probability per unit time. For a particle of mass $m_A$ decaying at rest into $n$ final particles, the differential decay rate is
+            \begin{equation}
+                \dd\Gamma
+                =
+                \frac{1}{2m_A}\,\langle|\mathcal M|^2\rangle\,\dd\Phi_n,
+                \label{eq:decay-rate-general}
+            \end{equation}
+            where the bar denotes an average over initial spins and a sum over final spins. The Lorentz-invariant $n$-body phase space is
+            \begin{equation}
+                \dd\Phi_n
+                =
+                (2\pi)^4\delta^{(4)}\!\left(p_A-\sum_{j=1}^n p_j\right)
+                \prod_{j=1}^n
+                \frac{\dd^3\mathbf p_j}{(2\pi)^3 2E_j}.
+                \label{eq:n-body-phase-space}
+            \end{equation}
+            This expression is the relativistic version of Fermi's Golden Rule. The squared matrix element gives the dynamical probability for the process, and the phase-space factor counts the kinematically allowed final states. The lifetime is the reciprocal of the total decay rate:
+            \begin{equation}
+                \tau = \frac{1}{\Gamma}.
+                \label{eq:lifetime-rate}
+            \end{equation}
+
+        \subsection{Feynman diagrams and extracting $\mathcal{M}$}
+        \label{subsec:feynman-diagrams-M}
+
+            A Feynman diagram is a compact way of organizing the terms that contribute to the transition amplitude. These diagrams really are not pretty pictures of particle paths, but rather meticulously managed mathematical models! Each line and vertex represents a mathematical factor in the
+            invariant matrix element $\mathcal{M}$. External fermion lines contribute spinors, vertices
+            contribute the coupling and gamma-matrix structure of the interaction, and overall
+            four-momentum is conserved. In the next section, this general bookkeeping language is applied to the weak interaction responsible for muon decay.
+            We use the tools outlined in Sections~\ref{sec:interactions-and-decay} and~\ref{sec:effective-int} to analyze the Feynman diagrams for this thesis, depicted in Figures~\ref{fig:muon-decay-w-exchange} and~\ref{fig:muon-decay-fermi-diagram}.
+
+    \section{Effective weak interaction for muon decay}\label{sec:effective-int}
+
+        \subsection{V--A structure and the charged weak current}
+        \label{subsec:v-a-structure}
+
+            In a parity-conserving interaction, the mirror-reflected version of a process would be allowed
+            with the same strength. The charged weak interaction instead selects left-chiral fermion
+            fields through the projection operator\footnote{Discussed briefly in Appendix~\ref{appsec:gamma-matrices}.}
+            \[
+                P_L = \frac{1-\gamma^5}{2}.
+            \]
+            This means that the charged weak current has the characteristic V--A structure
+            \[
+                J^\mu_{\mathrm{weak}}
+                \sim
+                \bar\psi\,\gamma^\mu(1-\gamma^5)\psi.
+            \]
+            The name comes from the fact that the current contains a vector part and an axial-vector
+            part with opposite parity behavior. Because there is no corresponding right-chiral
+            charged-current term with $(1+\gamma^5)$, the charged weak interaction is said to
+            \emph{maximally} violate parity~\cite{MooreSMWorkbook,HalzenMartin1984}.
+
+            This is one of the freakiest and most important qualitative features of the weak interaction;
+            it does not treat left- and right-handed states symmetrically, so the weak charged current
+            couples only to left-chiral fermion fields, corresponding to left-handed fermions and
+            right-handed antifermions in the relativistic limit. This asymmetry is encoded by the
+            vector-minus-axial-vector structure of the current.
+
+            In the full electroweak theory, the charged weak current couples to the charged vector
+            boson fields $W^\pm_\mu$. The leptonic charged-current interaction Lagrangian can be written:
+            \begin{equation}
+                \Lag_{\mathrm{CC}}
+                =
+                -\frac{g}{2\sqrt{2}}
+                \left(
+                    J^\mu_- W^-_\mu
+                    +
+                    J^\mu_+ W^+_\mu
+                \right),
+                \label{eq:charged-current-lag}
+            \end{equation}
+            where $g$ is the weak coupling constant. The charged leptonic currents contain terms such as
+            \begin{align}
+                J^\mu_-
+                &=
+                \bar e\gamma^\mu(1-\gamma^5)\nu_e
+                +
+                \bar\mu\gamma^\mu(1-\gamma^5)\nu_\mu
+                +
+                \cdots,
+                \\[0.5em]
+                J^\mu_+
+                &=
+                \bar\nu_e\gamma^\mu(1-\gamma^5)e
+                +
+                \bar\nu_\mu\gamma^\mu(1-\gamma^5)\mu
+                +
+                \cdots.
+            \end{align}
+            The factor of $1/2$ in Eq.~\eqref{eq:charged-current-lag} appears because the current has
+            been written with $(1-\gamma^5)$ rather than the projector $P_L=(1-\gamma^5)/2$ \cite{PeskinSchroeder1995}.
+
+        \subsection{Connection to $W$ exchange and the Fermi limit}\label{sec:w-exchange-fermi-limit}
+
+            For ordinary muon decay,
+            \begin{equation}
+                \mu^- \longrightarrow e^-+\bar\nu_e+\nu_\mu,
+            \end{equation}
+            the charged-current electroweak process is mediated by the charged vector boson $W^-$. The muon emits a virtual $W^-$ and becomes a muon neutrino while the virtual $W^-$ then produces an electron
+            and an electron antineutrino.
+
+            \begin{figure}[H]
+                \centering
+                \begin{tikzpicture}
+                    % time axis
+                    \draw[->, gray] (-0.4,-0.5) -- (9.0,-0.5) node[right] {\(t\)};
+
+                    \begin{feynman}
+
+                    % Vertex positions
+                    \vertex (mu)   at (0.0,2.0);
+                    \vertex[dot] (v1) at (3.2,2.0) {};
+                    \vertex (numu) at (6.2,3.1);
+
+                    \vertex[dot] (v2) at (5.4,1.0) {};
+                    \vertex (e)    at (8.4,1.8);
+                    \vertex (nuebar) at (8.4,0.3);
+
+                    \diagram*{
+                        (mu) -- [fermion] (v1) -- [fermion] (numu),
+                        (v1) -- [boson, edge label=\(W^{-}\)] (v2),
+                        (v2) -- [fermion] (e),
+                        (v2) -- [anti fermion] (nuebar),
+                    };
+
+                    \end{feynman}
+
+                    % Labels
+                    \node[anchor=east]       at (mu)     {\(\mu^-\)};
+                    \node[anchor=south west] at (numu)   {\(\nu_\mu\)};
+                    \node[anchor=west]       at (e)      {\(e^-\)};
+                    \node[anchor=west]       at (nuebar) {\(\bar\nu_e\)};
+
+                \end{tikzpicture}
+                \caption{Muon decay in the charged-current electroweak theory.}
+                \label{fig:muon-decay-w-exchange}
+            \end{figure}
+
+            The momentum transfer in muon decay is of the order of its mass,
+            $q^2\sim m_\mu^2$, which is \emph{much} smaller than the $W$-boson mass scale,
+            $m_W^2$. Therefore, in the low-energy (or high-$m_W$) limit the $W$ propagator can be approximated,
+            \begin{equation}
+                q^2 \ll m_W^2 \implies
+                \frac{-i g_{\alpha\beta}}{q^2-m_W^2}
+                \approx
+                \frac{i g_{\alpha\beta}}{m_W^2}.
+                \label{eq:w-propagator-low-energy}
+            \end{equation}
+            Thus the full $W$-exchange diagram boils down to a local contact interaction between two charged weak currents. This is what the Fermi theory limit is describing with a responsible approximation; at energies much lower than $m_W$, the heavy mediator is effectively ``integrated out'' and replaced by a point-like four-fermion vertex \cite{MooreSMWorkbook,GriffithsParticles2008}.
+
+            \begin{figure}[H]
+                \centering
+                \begin{tikzpicture}
+                    % time axis
+                    \draw[->, gray] (-0.4,-0.5) -- (8.9,-0.5) node[right] {\(t\)};
+
+                    \begin{feynman}
+
+                    % Vertex positions
+                    \vertex (mu)   at (0.0,2.75);
+                    \vertex[dot] (v1) at (4.2,1.0) {};
+                    \vertex (numu) at (8.4,0.25);
+                    \vertex (nuebar)  at (8.4,1.0);
+                    \vertex (e)   at (8.4,2.2);
+
+                    \diagram*{
+                        (mu) -- [fermion] (v1),
+                        (v1) -- [fermion] (numu),
+                        (v1) -- [anti fermion] (nuebar),
+                        (v1) -- [fermion] (e),
+                    };
+
+                    \end{feynman}
+
+                    % Labels
+                    \node[anchor=east]       at (mu)     {\(\mu^-\)};
+                    \node[anchor=south west] at (numu)   {\(\nu_\mu\)};
+                    \node[anchor=west]       at (nuebar) {\(\bar\nu_e\)};
+                    \node[anchor=north west] at (e)      {\(e^-\)};
+
+                    % Effective coupling label
+                    \node[anchor=north east] at (v1) {\(G_{\mathrm F}\)};
+
+                \end{tikzpicture}
+                \caption{Effective Fermi-theory diagram for $\mu^- \to e^-+\bar\nu_e+\nu_\mu$.}
+                \label{fig:muon-decay-fermi-diagram}
+            \end{figure}
+
+            The corresponding low-energy effective interaction can be written explicitly as
+            \begin{equation}
+                \Lag_{\mathrm{Fermi}}
+                =
+                -\frac{G_{\mathrm F}}{\sqrt{2}}
+                \Big(
+                \left[\bar e\gamma^\alpha(1-\gamma^5)\nu_e\right]
+                \left[\bar\nu_\mu\gamma_\alpha(1-\gamma^5)\mu\right]
+                +
+                \left[\bar\nu_e\gamma^\alpha(1-\gamma^5)e\right]
+                \left[\bar\mu\gamma_\alpha(1-\gamma^5)\nu_\mu\right]
+                \Big).
+                \label{eq:fermi-lag}
+            \end{equation}
+            Here $G_{\mathrm F}$ is the Fermi constant, which sets the strength of the low-energy weak interaction. The first product is the term relevant for $\mu^-$ decay, while the second product is its Hermitian conjugate and accounts for the charge-conjugate process.
+
+            The matching between the full $W$-exchange theory and the low-energy Fermi theory comes
+            from comparing the coefficient of the current-current interaction~\cite{MooreSMWorkbook,HalzenMartin1984}.
+            Each weak vertex contributes a factor proportional to $g/(2\sqrt{2})$, while the low-energy
+            $W$ propagator contributes a factor proportional to $1/m_W^2$. Therefore the low-energy
+            tree-level $W$-exchange amplitude contains the coefficient
+            \[
+                \left(\frac{g}{2\sqrt{2}}\right)^2\frac{1}{m_W^2}
+                =
+                \frac{g^2}{8m_W^2}.
+            \]
+            The Fermi theory writes this same coefficient as $G_{\mathrm F}/\sqrt{2}$, so at tree level
+            \begin{equation}
+                \frac{G_{\mathrm F}}{\sqrt{2}}
+                =
+                \frac{g^2}{8m_W^2},
+                \implies
+                G_{\mathrm F}
+                =
+                \frac{g^2\sqrt{2}}{8m_W^2}.
+                \label{eq:GF-tree-matching}
+            \end{equation}
+            This relation ascribes a powerful connection between the muon lifetime and weak processes; measuring how fast the muon decays gives us a gauge for the effective strength of the charged weak interaction at low energies.
+
+            For this particular process, I paraphrase the useful ``\emph{pseudo}-Feynman rules'' in the Fermi limit:
+
+            \begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+                \item Assign a spinor to each external fermion. For
+                $\mu^- \to e^-+\bar\nu_e+\nu_\mu$, the incoming muon gives $u_\mu$, the outgoing
+                electron gives $\bar u_e$, the outgoing muon neutrino gives $\bar u_{\nu_\mu}$, and the
+                outgoing electron antineutrino gives $v_{\bar\nu_e}$.
+
+                \item At the effective weak vertex, use the V--A current structure
+                \[
+                    \gamma^\alpha(1-\gamma^5).
+                \]
+                This factor expresses the left-chiral nature of the charged weak interaction.
+
+                \item Contract the two weak currents over the shared Lorentz index $\alpha$:
+                \[
+                    J^\alpha_{(\mu)}J_{\alpha}^{(e)}
+                    =
+                    \left[
+                        \bar u_{\nu_\mu}\gamma^\alpha(1-\gamma^5)u_\mu
+                    \right]
+                    \left[
+                        \bar u_e\gamma_\alpha(1-\gamma^5)v_{\bar\nu_e}
+                    \right].
+                \]
+
+                \item Strip off the overall four-momentum conserving delta function. The remaining
+                factor is the invariant matrix element $\mathcal{M}$.
+            \end{enumerate}
+
+            \noindent Following these rules gives
+            \begin{equation}
+                \mathcal{M}
+                =
+                \frac{G_{\mathrm F}}{\sqrt{2}}
+                \left[
+                    \bar u_{\nu_\mu}(p_{\nu_\mu})
+                    \gamma^\alpha(1-\gamma^5)
+                    u_\mu(p_\mu)
+                \right]
+                \left[
+                    \bar u_e(p_e)
+                    \gamma_\alpha(1-\gamma^5)
+                    v_{\bar\nu_e}(p_{\bar\nu_e})
+                \right].
+                \label{eq:muon-decay-M}
+            \end{equation}
+            This expression is the main result needed from the diagram. The rest of the decay-rate calculation consists of squaring this amplitude, summing or averaging over spins, and integrating over the available three-body final-state phase space.
+
+    \section{Muon decay rate and lifetime}
+    \label{sec:theory-results}
+
+        \subsection{Tree-level matrix element}
+
+            We now turn the Fermi-limit amplitude into a decay rate. For definiteness, consider
+            \begin{equation}
+                \mu^- \to e^-+\bar\nu_e+\nu_\mu.
+            \end{equation}
+            The charge-conjugate process,
+            \begin{equation}
+                \mu^+ \to e^+ + \nu_e + \bar\nu_\mu,
+            \end{equation}
+            has the same lifetime in vacuum. Using the effective weak interaction, we know how to calculate the tree-level matrix element from Fig.~\ref{fig:muon-decay-fermi-diagram}:
+            \begin{equation}
+                \mathcal{M}
+                =
+                \frac{G_F}{\sqrt{2}}
+                \left[
+                    \bar u_{\nu_\mu}(p_{\nu_\mu})
+                    \gamma^\alpha(1-\gamma^5)
+                    u_\mu(p_\mu)
+                \right]
+                \left[
+                    \bar u_e(p_e)
+                    \gamma_\alpha(1-\gamma^5)
+                    v_{\bar\nu_e}(p_{\bar\nu_e})
+                \right].
+                \label{eq:muon-decay-M}
+            \end{equation}
+
+            To obtain a measurable decay rate, we need the squared amplitude, summed over the final
+            spins and averaged over the initial muon spin. Using the spin sums introduced in
+            Section~2.4 and the gamma-matrix trace identities summarized in Appendix~A, one obtains,
+            in the limit where the electron and neutrino masses are neglected,
+            \begin{equation}
+                \langle|\mathcal M|^2\rangle
+                =
+                64G_F^2
+                \left(p_\mu\cdot p_{\bar\nu_e}\right)
+                \left(p_e\cdot p_{\nu_\mu}\right).
+                \label{eq:muon-M-squared}
+            \end{equation}
+            This result contains the dynamical information from the weak interaction. The remaining
+            task is kinematic: we must integrate Eq.~\eqref{eq:muon-M-squared} over the allowed
+            three-body final-state phase space.
+
+        \subsection{Phase-space result and the muon lifetime}
+        \label{subsec:quoted-phase-space-result}
+
+            The remaining step is to turn the matrix element into a decay rate. For a particle of mass
+            $m_\mu$ decaying at rest into three final-state particles, the total rate is obtained from
+            \begin{equation}
+                \Gamma
+                =
+                \frac{1}{2m_\mu}
+                \int \dd \Phi_3\,
+                \langle|\mathcal M|^2\rangle,
+                \label{eq:muon-rate-phase-space}
+            \end{equation}
+            Carrying out this integral requires an arduous calculation of a non-tuple integral over the allowed final-state momenta of the electron and two neutrinos. Since the purpose of this thesis is not to reproduce the full machinations of three-body phase-space integration in its full \strike{horror} glory, I quote the standard result following the treatments in Griffiths and Moore~\cite{GriffithsParticles2008,MooreSMWorkbook}.
+
+            After evaluating the spin-summed matrix element over the three-body final-state phase space and expressing the result in terms of the electron energy $E_e=|\mathbf p_e|$, the electron-energy spectrum may be written as
+            \begin{equation}
+                \frac{\dd\Gamma}{\dd E_e}
+                =
+                \frac{G_F^2m_\mu^2}{4\pi^3}
+                E_e^2
+                \left(
+                    1-\frac{4E_e}{3m_\mu}
+                \right),
+                \qquad
+                0\le E_e\le \frac{m_\mu}{2}.
+                \label{eq:muon-electron-spectrum}
+            \end{equation}
+            Integrating over the allowed electron
+            energies gives
+            \begin{align}
+                \Gamma_0
+                &= \frac{G_F^2m_\mu^2}{4\pi^3}
+                \int_0^{m_\mu/2} \dd E_e\, E_e^2
+                \left(
+                    1-\frac{4E_e}{3m_\mu}
+                \right)
+                \\[0.5em]
+                &=
+                \frac{G_F^2m_\mu^5}{192\pi^3}.
+                \label{eq:muon-decay-rate-leading}
+            \end{align}
+            Therefore the leading-order theoretical lifetime is
+            \begin{keyresult}
+                \begin{equation}
+                \tau_0 = \frac{1}{\Gamma_0} =
+                \frac{192\pi^3}{G_F^2m_\mu^5}.
+                \end{equation}
+            \end{keyresult}
+
+            This is the central theoretical result needed for the rest of the report. The weak-interaction strength enters through $G_F^2$, while the available decay phase space sets the characteristic $m_\mu^5$ dependence of the decay rate.
+
+        \subsection{Summary of theoretical result and assumptions}
+        \label{subsec:theory-summary-assumptions}
+
+            The theoretical prediction for the muon lifetime follows from three ingredients: the V--A structure of the charged weak interaction, the low-energy Fermi approximation to virtual $W$ exchange, and the three-body final-state phase space available to the electron and two neutrinos. Combining these ingredients gives the leading-order Fermi-theory result
+            \begin{equation}
+                \boxed{
+                \Gamma_0
+                =
+                \frac{G_{\mathrm F}^2m_\mu^5}{192\pi^3}
+                },
+                \qquad
+                \boxed{
+                \tau_0
+                =
+                \frac{192\pi^3}{G_{\mathrm F}^2m_\mu^5}
+                }.
+                \label{eq:muon-lifetime-summary}
+            \end{equation}
+
+            This expression is sufficient for the scale and purpose of this project. The constants used to evaluate and compare this result are summarized in Table~\ref{tab:constants-used}. In particular, the Fermi constant $G_{\mathrm F}$ sets the effective strength of the low-energy charged weak interaction, while the muon mass enters as $m_\mu^5$ through the available three-body phase space. This strong mass dependence is one of the most important physical features of the result.
+
+            More precise treatments include additional corrections from finite electron-mass effects, radiative corrections, and higher-order electroweak corrections that demand renormalization. Those refinements are beyond the scope of this thesis. For the experimental and simulation chapters that follow, the essential point is that weak-interaction theory predicts a muon lifetime on the order of
+            \begin{equation}
+                \tau_\mu \approx 2.2~\unit{\mu s}.
+            \end{equation}
+
+            
+\newpage
+% =========================
+% 3. Experimental approach
+% =========================
+\chapter{Experimental measurement}\label{ch:experiment}
+    % Introductory blurb %
+    Muons are constantly being created in the upper atmosphere from heavier particles that come from sources like the sun or cosmic events. These atmospheric muons are traveling down to Earth at ultra-relativistic speeds. The relativity of atmospheric muons is entirely relevent to our observation and measurement of their natures here on Earth. As derived in Chapter \ref{ch:theory}, the mean lifetime of the muon from the theory is $\tau_\mu \approx 2.2\;\unit{\mu s}$, while most atmospheric muons are created about $15\;\unit{km}$ above the Earth's surface. A quick calculation would show that, on average, the muon would only travel about $660\;\unit{m}$ before decaying, meaning without the effects of relativistic time-dilation in the lab frame, we wouldn't have any chance of measuring them in our lab. Thanks, Einstein!
+
+    \section{Physical principle of the measurement}
+        
+        \subsection{Stopped muons and delayed coincidences}
+             The methodology of this experiment is to measure the time interval between an individual muon stopping in a scintillator and its decay. Initial ponderence of this exact measurement may lead to the astute question, ``How can we possibly measure the mean lifetime of the muon if we do not know how long ago it was created?'' The simple answer to this \emph{unknown birth time} problem is that we can treat the initial moment the muon comes to rest in our scintillator as $t = 0$ for a fresh population. We have no loss of information in doing this as can be supported upon observation of the behavior of the decay rate from general math. If we were to take the graph of the exponential function, truncate it at $t_0$ then shift the time axis so the remaining variable is $\Delta t = t - t_0$, we will see there is no meaningful distinction to the form of the function! This is the beauty of exponential behavior.
+            \begin{figure}[H]
+                \centering
+                \begin{subfigure}[t]{0.48\textwidth}
+                    \centering
+                    \begin{tikzpicture}
+                        \begin{axis}[
+                            width=\textwidth,
+                            height=5cm,
+                            xlabel={$t/\tau$},
+                            ylabel={$N(t)/N_0$},
+                            xmin=0, xmax=6,
+                            ymin=0, ymax=1.05,
+                            axis lines=left,
+                            xtick={0,1,2,3,4,5,6},
+                            ytick={0,0.2,0.4,0.6,0.8,1.0},
+                            tick style={black},
+                            tick align=outside,
+                            minor tick num=0,
+                            clip=false,
+                        ]
+                            % Original exponential (normalized)
+                            \addplot[domain=0:6, samples=200, thick] {exp(-x)};
+
+                            % Mark a sample "cut time" t0 = 2 tau
+                            \addplot[dashed, thick] coordinates {(2,0) (2,1.05)};
+                            \node[anchor=north east] at (axis cs:2,1.02) {$t_0$};
+
+                            \node[anchor=north east] at (axis cs:6,1.02) {$e^{-t/\tau}$};
+                        \end{axis}
+                    \end{tikzpicture}
+                    \caption{A standard exponential decay curve (normalized).}
+                    \label{fig:exp-original}
+                \end{subfigure}
+                \hfill
+                \begin{subfigure}[t]{0.48\textwidth}
+                    \centering
+                    \begin{tikzpicture}
+                        \begin{axis}[
+                            width=\textwidth,
+                            height=5cm,
+                            xlabel={$\Delta t/\tau$},
+                            ylabel={$N(\Delta t)/N(t_0)$},
+                            xmin=0, xmax=6,
+                            ymin=0, ymax=1.05,
+                            axis lines=left,
+                            xtick={0,1,2,3,4,5,6},
+                            ytick={0,0.2,0.4,0.6,0.8,1.0},
+                            tick style={black},
+                            tick align=outside,
+                            minor tick num=0,
+                            clip=false,
+                        ]
+                            % Same exponential shape after "resetting" the clock:
+                            \addplot[domain=0:6, samples=200, thick] {exp(-x)};
+
+                            % Visual cue for reset at Delta t = 0
+                            \addplot[dashed, thick] coordinates {(0,0) (0,1.05)};
+                            \node[anchor=west] at (axis cs:0.15,0.92) {reset at $t_0$};
+
+                            \node[anchor=north east] at (axis cs:6,1.02) {$e^{-\Delta t/\tau}$};
+                        \end{axis}
+                    \end{tikzpicture}
+                    \caption{After conditioning on survival to $t_0$, the remaining lifetime $\Delta t$ has the same exponential form.}
+                    \label{fig:exp-memoryless}
+                \end{subfigure}
+
+                \caption{Exponential decay is memoryless: cutting the distribution at $t_0$ and shifting the origin leaves the same functional form, up to normalization.}
+                \label{fig:memoryless-exponential}
+            \end{figure}
+
+            Therefore we are still able to extract the mean lifetime value analytically by treating the initial detection from the scintillator as our $t_0$. We are able to extrapolate the mean lifetime of the muon using analog electronics by measuring the time interval from the responses via scintillation of (1) energy deposition via ionization as the muon comes to rest in the scintillator and (2) the deposition of energy from the decay electron/positron, the scintillator is not precise enough to detect any interactions by daughter neutrinos. Of course, there are many interactions and possible energy depositions that would trigger scintillation, but we are concerned only with the ``double-pulse'' signature which we expect to occur on a microsecond timescale.
+            
+            Accidental double-pulses may occur from two particles causing the equipment to scintillate within that timescale, however these occurances are even more rare and we will model them as an approximately flat background. We collect the detection of these double-pulses over an extended acquisition period and compile them into a histogram binned by evenly spaced time intervals which will reflect a functional form of the decaying exponential to be discussed further in Section \ref{sec:stat-anal}. Our observable in this experiment is
+            \begin{equation}
+                \Delta t \equiv t_{\text{decay}} - t_{\text{stop}}. \label{eq:delta-t}
+            \end{equation}
+
+        \subsection{Event definition}\label{subsec:event-def}
+            A valid event consists of two pulses from the PhotoMultiplier Tube (PMT) triggered by the scintillation of ionization from both a muon and an electron/positron. Events are accepted by the electronics chain only if they fall within the operating range of the differential pre-amplifier and amplifier in relay. This also helps with rejecting some noise from environmental radiation or emissions that might cause scintillation to occur.
+
+            Signals that have been conditioned and amplified by the beginning of the electrical chain are next measured by the Time-to-Amplitude Converter (TAC) by initializing on the first input and stopping on the next. There is, however, an ordering restriction for valid signals output by the TAC from any signal inputs. A single pulse from the PMT could be sent into the TAC inputs in the wrong order, this fail-safe is precisely how we are able to minimize recording false decay events. To enforce a consistent start/stop ordering, we split each PMT pulse into two copies: one travels along a short cable to the TAC, and the other travels along a longer delay line. This staggers the arrival times so that the TAC starts and stops on the correct pulses in the correct sequence. The logic is summarized in Fig.~\ref{fig:events-combined}.
+
+            \begin{figure}[h!]
+            \centering
+        
+            % Subfigure 1
+            \begin{subfigure}[t]{0.45\linewidth}
+                \centering
+                \begin{tikzpicture}[thick, scale=1.2, every node/.style={scale=1.2}]
+                    % Signal origin (event I)
+                    \node[fill=blue!60, circle, inner sep=1.5pt, label=left:{\textbf{I}}] (origin) at (0,0) {};
+        
+                    % Split point
+                    \coordinate (split) at (0.5,0);
+        
+                    % STOP line
+                    \draw (split) -- (0.5,-0.75);
+                    \draw[->] (0.5,-0.75) -- (3,-0.75);
+                    \node at (4.2,-0.75) {STOP (1)};
+        
+                    % START line with coil (delay)
+                    \draw (split) -- (0.5, 0.75);
+                    \draw[decorate, decoration={coil, aspect=0.7, segment length=5pt, amplitude=4pt}] (0.5, 0.75) -- (2.75,0.75);
+                    \draw[->] (2.75,0.75) -- (3,0.75);
+                    \node at (4.2,0.75) {START (2)};
+        
+                    % Connect event to split
+                    \draw (origin) -- (split);
+                \end{tikzpicture}
+                \caption*{(\textbf{I})\;Muon Stop Signal}
+                \label{fig:event-I-TAC}
+            \end{subfigure}
+            \hfill
+            % Subfigure 2
+            \begin{subfigure}[t]{0.45\linewidth}
+                \centering
+                \begin{tikzpicture}[thick, scale=1.2, every node/.style={scale=1.2}]
+                    % Signal origin (event II)
+                    \node[fill=blue!60, circle, inner sep=1.5pt, label=left:{\textbf{II}}] (origin) at (0,0) {};
+        
+                    % Split point
+                    \coordinate (split) at (0.5,0);
+        
+                    % STOP line
+                    \draw (split) -- (0.5,-0.75);
+                    \draw[->] (0.5,-0.75) -- (3,-0.75);
+                    \node at (4.2,-0.75) {STOP (3)};
+        
+                    % START line with coil (delay)
+                    \draw (split) -- (0.5, 0.75);
+                    \draw[decorate, decoration={coil, aspect=0.7, segment length=5pt, amplitude=4pt}] (0.5, 0.75) -- (2.75,0.75);
+                    \draw[->] (2.75,0.75) -- (3,0.75);
+                    \node at (4.2,0.75) {START (4)};
+        
+                    % Connect event to split
+                    \draw (origin) -- (split);
+                \end{tikzpicture}
+                \caption*{(\textbf{II})\;Muon Decay Signal}
+                \label{fig:event-II-TAC}
+            \end{subfigure}
+        
+            \caption{Order of signals interpreted by the TAC due to pulses from the PMT}
+            \label{fig:events-combined}
+        \end{figure}
+
+        Figure~\ref{fig:events-combined} shows how the delay line turns a two-pulse physical event into one measured time interval. In event \textbf{I} (muon stop), the prompt copy of the pulse reaches the TAC's stop input first [\texttt{STOP (1)}] and is ignored, while the delayed copy reaches the start input second [\texttt{START (2)}] and initializes the TAC's internal timer. If the muon later decays in the scintillator, event \textbf{II} produces a second PMT pulse: its prompt copy arrives at the stop input [\texttt{STOP (3)}] and ends the timer, so the TAC output voltage is proportional to the time between the muon stopping pulse and the decay pulse. The delayed copy of the second pulse [\texttt{START (4)}] arrives after the measurement has already been completed and does not contribute to the recorded decay-time spectrum.
+
+        \subsection{Expected exponential time distribution}
+            Once a muon is brought to rest in the scintillator, given that it has survived up to some time $t$, its decay is modeled as a random process with a constant probability per unit time to decay. This assumption leads to an exponential ``time spent waiting'' distribution for the delay $\Delta t$ between the stopping pulse and the decay pulse:
+            \begin{equation}
+            p(\Delta t) = \frac{1}{\tau_\mu} e^{-\Delta t/\tau_\mu}, \qquad \Delta t \ge 0.
+            \end{equation}
+            In the experiment we do not measure a continuous probability density. Instead, the TAC and MCA accumulate events into discrete time bins, so we must discretize this model. If the $i$th bin corresponds to the interval $[t_{L,i},\,t_{R,i}]$, then the expected number of decay events in that bin is proportional to
+            \begin{equation}
+            \mu_i(\tau_\mu) \propto \int_{t_{L,i}}^{t_{R,i}} \frac{1}{\tau_\mu}e^{-t/\tau_\mu}\,dt
+            = e^{-t_{L,i}/\tau_\mu}-e^{-t_{R,i}/\tau_\mu}.
+            \end{equation}
+            We will also include a small contribution from accidental coincidences (unrelated pulses occurring close together in time), which adds the approximately flat background over the fit window mentioned previously. In Section~\ref{sec:stat-anal} we make this expectation quantitative using a binned Poisson likelihood model and extract $\tau_\mu$ from the measured histogram.
+
+    \section{Apparatus overview}
+        \subsection{Scintillator and photomultiplier tube}
+            The detector in this experiment is a plastic scintillator optically coupled to a photomultiplier tube (PMT). When a charged particle passes through the scintillator it loses energy mainly by ionization, and a small fraction of that deposited energy is converted into a prompt flash of visible light. The PMT sits at one end of the optical chain and turns that flash into an electrical pulse: photons strike the photocathode, liberating photoelectrons via the photoelectric effect, and a dynode chain multiplies the charge into a voltage pulse large enough to process with our electronics. Photos of a scintillator--PMT assembly of the same type used in the experiment are provided in Appendix~\ref{appsec:photos}. To prevent ambient light from overwhelming the PMT, the detector is housed in a ``light-tight box'' during data collection.
+        \subsection{Signal conditioning: preamplifier and amplifier}
+            The PMT output is a fast analog pulse that is not in an optimal form for the timing electronics. Before any timing measurement is attempted, the signal is conditioned by a differential preamplifier and shaping amplifier. This stage does three important things: it boosts the pulse amplitude to a usable level, improves signal-to-noise by shaping the pulse into a more repeatable form, and provides a stable output that can be split into the branches used for timing and monitoring.
+
+            This conditioning stage matters because the rest of the apparatus only sees whatever the preamplifier and amplifier decide to deliver: changes in gain, shaping, baseline stability, or noise pickup can alter the effective ``acceptance'' of pulses entering the timing chain, and can also change the rate of accidental coincidences. For this reason, a 19-day acquisition (Run~B) was taken immediately after our primary 15-day acquisition (Run~A) with a different preamplifier installed, providing a direct test of how sensitive the lifetime extraction is to the signal-conditioning electronics.
+
+        \subsection{Timing chain: delay line, TAC}
+            With the event logic defined in Section~\ref{subsec:event-def}, this subsection aims to discuss the electronics modules which implements that logic. The timing branch of the electronics consists of a signal split, delay line, and a Time-to-Amplitude Converter (TAC). The amplified PMT pulse is sent along a short path ($\sim 50\;\unit{cm}$) and a delayed path ($\sim 8\;\unit{m}$) into the TAC inputs. The delay is chosen so that the TAC only triggers on the double-pulse events consistently as illustrated in \ref{fig:events-combined}. The TAC output is an analog pulse whose amplitude encodes the measured time interval and is passed downstream to be windowed and histogrammed.
+
+        \subsection{Counters and run monitoring: SCA and MCA}
+            Downstream of the timing branch, the experiment uses analyzer electronics to select reasonable pulses and record spectra over long acquisition periods. A single-channel analyzer (SCA) provides pulse-height windowing: it can accept pulses within a chosen amplitude range and will increment a counter based on an internal logic signal. In our setup, the SCA was primarily used as a sanity check on pulse selection and to verify consistency between the analog timing output and the events recorded digitally.
+
+            The multi-channel analyzer (MCA) performs the actual histogramming. In the decay-time measurement, the TAC output amplitude is digitized into an MCA channel and accumulated over time, producing a spectrum of counts versus channel number. After applying the TAC-to-MCA calibration described in Section~\ref{subsec:calib-map}, each channel corresponds to a time bin $[t_{L,i},t_{R,i}]$, so the MCA spectrum is directly interpretable as a binned distribution of decay delays $\Delta t$. A photo for reference of the software for accessing, calibrating, and managing the MCA interface is provided in Appendix \ref{appsec:photos}.
+    \newpage
+    \section{Calibration}
+        \subsection{High-voltage and PMT gain considerations}
+            The PMT gain is controlled primarily by the applied high voltage (HV): increasing HV increases the multiplication through the dynode chain and therefore increases the pulse amplitude delivered to the electronics. For this experiment, I was advised to set the HV to $900\;\unit{V}$ which was held consistent across all trials and run.This level of voltage maintained repeatable pulses while avoiding saturation in the conditioning and shaping amplification chain.
+
+        \subsection{TAC-to-MCA time calibration}\label{subsec:calib-map}
+            The TAC converts a measured time interval into an output voltage amplitude, and the MCA digitizes that amplitude into a channel number. To interpret the recorded spectrum as a distribution in $\Delta t$, we calibrate MCA channel number $c$ to time $t$ using a set of known delay inputs from a Tail Pulse Generator (TPG). The calibration data follow a simple linear relation,
+            \begin{equation}
+            t(c) = \alpha\,c + t_0,
+            \end{equation}
+            where $\alpha$ is the time-per-channel scale factor and $t_0$ is an offset. For our calibration, $\alpha = 0.020105\;\unit{\mu s/channel}$ and $t_0 = -0.011565\;\unit{\mu s}$. The TAC settings were not changed between Run~A and Run~B, so the same channel-to-time calibration applies to both runs. Each channel $c$ corresponds to a time bin $[t_{L,i},t_{R,i}]$ defined by the channel edges, which is the mapping used in the binned Poisson likelihood fit discussed in detail in Section $\ref{sec:stat-anal}$.
+
+    \section{Data acquisition}
+        \subsection{Run A}
+            Run~A is the primary dataset used for the lifetime calculus. We acquired data continuously over a 15-day period with all settings discussed unchanged throughout. The exported acquisition file includes the TAC calibration points followed by the full decay-time histogram (channels 0--511), which serves as the input to the maximum-likelihood analysis described in Section~\ref{sec:stat-anal}.
+
+    \subsection{Run B, testing dependence on signal conditioning}
+        Immediately after Run~A, a second acquisition was performed to test the sensitivity of the lifetime extraction to the signal-conditioning electronics. The differential preamplifier was replaced, while the rest of the apparatus and settings were kept the same. Run~B was then acquired over a 19-day period under this modified signal-conditioning chain.
+
+        Because the preamplifier and amplifier stage influences pulse shape, baseline stability, and effective noise rejection, Run~B offers an analysis of how electronics-dependent background and acceptance can affect the extracted lifetime. As discussed later in the results and stability scans, Run~B exhibits a systematically different background behavior than Run~A; for this reason it is treated as a secondary ``Trial~B'' dataset rather than the primary measurement.
+
+    \section{Statistical analysis}\label{sec:stat-anal}
+        \subsection{Binned Poisson likelihood model with background}
+            The decay-time spectrum recorded by the MCA is a histogram of counts in discrete time bins. After applying the channel-to-time calibration (Section~\ref{subsec:calib-map}), each MCA channel in the fit window corresponds to a time interval $[t_{L,i},t_{R,i}]$ with an observed integer count $n_i$. Since each bin count arises from independent counting statistics, we model $n_i$ as a Poisson random variable with expectation value $\mu_i$ \cite{Taylor1997}.
+
+            For a stopped-muon population with mean lifetime $\tau$, the expected signal contribution in bin $i$ is proportional to the integral of the exponential decay density over the bin,
+            \begin{equation}
+            \mu_{i}^{(\mathrm{sig})}(\tau) = R_0 \!\int_{t_{L,i}}^{t_{R,i}} \frac{1}{\tau}e^{-t/\tau}\,dt
+            = R_0\left(e^{-t_{L,i}/\tau}-e^{-t_{R,i}/\tau}\right),
+            \label{eq:exp-model}
+            \end{equation}
+            where $R_0$ is an overall normalization parameter.
+
+            In addition to true decay pairs, the spectrum can include accidental coincidences and other non-decay contributions that produce approximately time-independent counts over the fit window. We model this background as a constant rate per unit time, $r_b$, so the expected background counts in bin $i$ are
+            \begin{equation}
+            \mu_{i}^{(\mathrm{bkg})}(r_b) = r_b\,(t_{R,i}-t_{L,i}).
+            \end{equation}
+            The full expected count model used in the fit is therefore
+            \begin{equation}
+            \mu_i(\tau,R_0,r_b)=R_0\left(e^{-t_{L,i}/\tau}-e^{-t_{R,i}/\tau}\right)+r_b\,(t_{R,i}-t_{L,i}).
+            \label{eq:mu-model}
+            \end{equation}
+
+        \subsection{Maximum-likelihood estimation technique}
+            Given observed counts $\{n_i\}$ and the expected model $\mu_i(\tau,R_0,r_b)$, the likelihood is the product of independent Poisson probabilities across bins,
+            \begin{equation}
+            \mathcal{L}(\tau,R_0,r_b)=\prod_i \frac{\mu_i^{n_i}e^{-\mu_i}}{n_i!}.
+            \label{eq:poisson-likelihood}
+            \end{equation}
+            Maximizing $\mathcal{L}$ is equivalent to minimizing the negative log-likelihood (NLL) \cite{Cowan1998}. Dropping the constant term $\sum_i \ln(n_i!)$ that does not affect the minimizer, the objective function used in the numerical fit is
+            \begin{equation}
+            \mathrm{NLL}(\tau,R_0,r_b)=\sum_i \left[\mu_i(\tau,R_0,r_b)-n_i\ln\mu_i(\tau,R_0,r_b)\right].
+            \label{eq:nll}
+            \end{equation}
+
+            The parameters $(\tau,R_0,r_b)$ are obtained by numerical minimization of Eq.~\eqref{eq:nll}. In practice, to reduce sensitivity to initial conditions and avoid local minima, we perform a multi-start strategy: the minimizer is run from a grid of initial guesses for $\tau$ and $r_b$, and the best solution (lowest NLL) is retained. The minimization is carried out using a bounded quasi-Newton method (L-BFGS-B) using the Python3 ``minimize'' function from the Scipy.optimize library.
+
+            \subsection{Uncertainty estimation (profile likelihood)}
+                To estimate the statistical uncertainty on the lifetime parameter, we use a profile-likelihood construction in $\tau$. For a fixed trial value $\tau=\tau^\star$, we re-minimize the NLL with respect to the nuisance parameters $(R_0,r_b)$,
+                \begin{equation}
+                \mathrm{NLL}_{\mathrm{prof}}(\tau^\star)=\min_{R_0\ge 0,\; r_b\ge 0}\mathrm{NLL}(\tau^\star,R_0,r_b).
+                \end{equation}
+                Let $\mathrm{NLL}_{\min}$ denote the global minimum over all parameters. We then form the likelihood-ratio test statistic
+                \begin{equation}
+                \Delta(\tau)=2\left[\mathrm{NLL}_{\mathrm{prof}}(\tau)-\mathrm{NLL}_{\min}\right].
+                \end{equation}
+                The 1$\sigma$ confidence interval for a single parameter is obtained from the condition $\Delta(\tau)=1$, yielding an interval $[\tau_L,\tau_R]$ around the best-fit value $\hat{\tau}$. In the analysis code, $\Delta(\tau)$ is evaluated on a dense grid in $\tau$ and the crossing points are obtained by interpolation.
+
+    \section{Fit-window selection and stability scan}\label{sec:fit-window}
+        The decay-time spectrum is not fit over the full channel range. At small $\Delta t$, the two pulses that define a decay event can become separated by a time comparable to the response time of the analog electronics. In that regime the pulses begin to overlap: the tail of the first pulse lingers into the second, the baseline has not yet recovered, and the timing chain can no longer interpret the pair as two clean, independent triggers. In other words, when the separation is too small, the TAC will often not recieve a proper logical sequence corresponding to a single physical muon decay, and the measured spectrum near $\Delta t\to 0$ becomes distorted by the finite resolving time of the apparatus. At very large $\Delta t$, the true decay signal becomes sparse and the spectrum is increasingly sensitive to accidental coincidences and background modeling. For these reasons, we define a fit window in MCA channel space $(c_{\min},c_{\max})$ and test the stability of the extracted lifetime under variations of the window endpoints. 
+
+        The lower bound $c_{\min}=86$ was chosen by visual inspection as the earliest channel when the spectrum is no longer dominated by overlap effects and starts behaving by Equation (3.3). For a given choice of $(c_{\min},c_{\max})$, the binned Poisson likelihood fit (Section~\ref{sec:stat-anal}) is performed again to obtain $(\hat{\tau},\hat{R}_0,\hat{r}_b)$. We then scan $c_{\max}$ while holding $c_{\min}$ fixed and examine both the stability of $\hat{\tau}$ and the behavior of the fitted background parameter $\hat{r}_b$. For further analyses, varying the value of $c_{\min}$ would provide insight into systematic errors. For this report, a good-faith estimate estimate was taken to ensure reasonable exponential decay behavior.
+
+        In Run~A , we fix $c_{\min}=86$ and scan $c_{\max}$ along the tail of the spectrum. The fitted lifetime remains stable over a broad region and the best-fit background parameter remains pinned at $\hat{r}_b=0$ up to $c_{\max}=421$. At $c_{\max}\ge 422$, $\hat{r}_b$ rapidly increases, after this point the fit becomes very sensitive to background/accidental contributions and the extracted lifetime becomes fit-range dependent. So we select $(c_{\min},c_{\max})=(86,421)$ for the headline lifetime extraction.
+
+        In Run~B, the spectrum exhibits a persisting nonzero background rate across the entire channel range, and the fitted background rate $\hat{r}_b$ does not remain at nor even approach zero indicating a substantially larger accidental/background contribution than in Run~A. Since Run~B was acquired after a preamplifier replacement, we can acknowledge this as an electronics-dependent change in pulse acceptance and noise environment. This justifies our consideration of Run~B to be a trial run as it's analysis of background and unprecedented noise distribution are innacurate to the physical expectations we search for and are found by Run~A. In this case we select $c_{\max}$ from a region where $\hat{\tau}$ is relatively stable under variations of $\pm 2c_{\max}$ and where the fit uncertainty is somewhat consistant. The chosen interval for Run~B is $(c_{\min},c_{\max})=(86,475)$. Supplemental plots for both runs are provided in Appendix~\ref{appsec:plots-and-fits}.
+
+    \section{Experimental results}\label{sec:lab-results}
+        \subsection{Run A}
+            Run~A is the primary dataset used for the headline lifetime measurement. The run has a total event count of 6,936 and 5,380 counts in the fit window. Using the binned Poisson maximum-likelihood procedure described in Section~\ref{sec:stat-anal} together with the fit window selected in Section~\ref{sec:fit-window}, the best-fit parameters for the 15-day spectrum are\footnote{Time to channel convsersion analytics are provided in Appendix~\ref{appsec:plots-and-fits}.}
+            \begin{equation}
+            \hat{\tau}_A = 2.17\; (\pm 0.06)\;\unit{\mu s}, \qquad
+            \tau_A \in [2.084,\ 2.204]\;\unit{\mu s}\; (1\sigma), \qquad
+            \hat{r}_{b,A}=0.000\ \text{counts}/\unit{\mu s}.
+            \end{equation}
+            Relative to the accepted value $\tau_\mu = 2.196981\ \mu\text{s}$ (Section~\ref{sec:theory-results}), Run~A differs by $1.13\%$ and lies within the extracted $1\sigma$ interval. Figure~\ref{fig:runA-fit} shows the Run~A decay-time histogram in the fit window with the best-fit exponential-plus-background model overlaid.
+
+            \begin{figure}[h]
+              \centering
+              \includegraphics[width=1\textwidth]{figures/RunA_Fit_Model.png}
+              \caption{Run~A decay-time spectrum.}
+              \label{fig:runA-fit}
+            \end{figure}
+
+            \noindent It is often more illuminating to view exponential data on the $y$-log scale. Figure \ref{fig:runA-fit-log-window} also shows how the signal becomes more sensitive to interference/distortion higher in the spectrum.
+
+            \begin{figure}[h]
+              \centering
+              \includegraphics[width=1\textwidth]{figures/RunA_Fit_Model_Log_Window.png}
+              \caption{Run~A decay-time spectrum in window only (log scale).}
+              \label{fig:runA-fit-log-window}
+            \end{figure}
+        \newpage
+        \subsection{Run B}
+            Run~B was acquired immediately after Run~A with a different preamplifier installed, providing a direct test of electronics sensitivity in the signal-conditioning stage. The run has a total event count of 8,412 and 6,871 counts in the fit window. Applying the same likelihood model and estimation procedure (Section~\ref{sec:stat-anal}) yields
+            \begin{equation}
+            \hat{\tau}_B = 2.01\;(\pm 0.06) \;\unit{\mu s}, \qquad
+            \tau_B \in [1.947,\ 2.0666]\;\unit{\mu s}\; (1\sigma), \qquad
+            \hat{r}_{b,B}=21.784\ \text{counts}/\unit{\mu s}.
+            \end{equation}
+            Compared to Run~A, Run~B exhibits a persistently nonzero fitted background rate and a lower extracted lifetime. This behavior is consistent with the expectation that changes in the signal-conditioning electronics can modify baseline stability, pulse acceptance, and the accidental coincidence environment. For this reason, Run~B is treated as a supplementary dataset used to probe electronics/systematic sensitivity rather than as the headline lifetime measurement.
+            \newpage
+            \begin{figure}[h]
+              \centering
+              \includegraphics[width=1\textwidth]{figures/RunB_Fit_Model.png}
+              \caption{Run~B decay-time spectrum.}
+              \label{fig:runB-fit}
+            \end{figure}
+
+            \begin{figure}[H]
+              \centering
+              \includegraphics[width=1\textwidth]{figures/RunB_Fit_Model_Log.png}
+              \caption{Run~B decay-time spectrum (log scale).}
+              \label{fig:runB-fit-log}
+            \end{figure}
+
+        \subsection{Tabulated results}
+            Here, Table~\ref{tab:exp-results} summarizes the key fit outputs for Run~A (headline) and Run~B (preamp sensitivity study).
+
+            \begin{table}[h]
+                \centering
+                \begin{tabular}{lccccc}
+                    \toprule
+                    Dataset & $[t_{\min},t_{\max}]$ ($\mu$s) & $\hat{\tau}^{+0.03}_{-0.09}$ $(\mu$s) & 1$\sigma$ interval ($\mu$s) & $\hat{r}_b$ (counts/$\mu$s) & $N_{\text{win}}$ \\
+                    \midrule
+                    Run~A & [1.717,\ 8.473] & 2.17 & [2.08,\ 2.20] & 0.0 & 5380 \\
+                    Run~B & [1.717,\ 9.558] & 2.01 & [1.95,\ 2.07] & 21.8 & 6871 \\
+                    \bottomrule
+                \end{tabular}
+                \caption{Summary of fitted muon lifetime results for the two acquisition runs. Here $N_{\text{win}}$ denotes the total number of counts in the selected fit window.}
+                \label{tab:exp-results}
+            \end{table}
+
+    \section{Uncertainty and limitations}
+        The statistical uncertainty on $\tau_\mu$ is obtained from the profile-likelihood interval described in Section~\ref{sec:stat-anal}. Beyond counting statistics, the dominant limitations of this measurement are associated with the electronics chain and event selection. At small $\Delta t$, finite resolving time and pulse overlap distort the spectrum, motivating the lower fit bound $c_{\min}$ discussed in Section~\ref{sec:fit-window}. At large $\Delta t$, the spectrum becomes increasingly sensitive to accidental coincidences and to background interferences, motivating an upper fit bound $c_{\max}$ and stability scans in the same section. The TAC-to-MCA calibration enters through the linear mapping $t=\alpha c+t_0$ (Section~\ref{subsec:calib-map}); because the calibration is highly linear and the TAC settings were unchanged between runs, calibration uncertainty is not expected to have strong adverse affects on the total error.
+
+        It is also worth mentioning here that this experiment measures \textit{stopped cosmic muons} in matter, not simply and only free $\mu^+$ decay. Positive muons decay normally as we have considered throughout this chapter. However, as will be noted in the next chapter, $\mu^-$ can first bind into muonic atoms and then undergo nuclear capture in the stopping material. This process removes some negative muons without producing the ordinary decay electron or positron used in the double-pulse signature.
+
+% =========================
+% 4. Computational approach
+% =========================
+\chapter{Computational modeling with Geant4}\label{ch:simulation}
+    I have a soft spot for simulations. There is something deeply satisfying about taking a real physical setup, reducing it to a set of assumptions you can actually write down, and then watching the consequences play out one event at a time. A good model is not a replacement for an experiment, it is an exercise in pedagogical intuition: it forces you to be honest about geometry, methodology, and mechanism. It punishes any hand-waving with immediate consequences that could take anywhere from five minutes to five hours to resolve. Sometimes when faced with an obfuscative or intricate academic endeavor, it's better to take a step back and approach it from a different angle then, much like a splendiferous banquet, take it byte by byte.
+    \section{Simulation goals and scope}
+        The goal of this Geant4 simulation is to construct a 1:1 model of the detector assembly used in the laboratory experiment outlined in Chapter~\ref{ch:experiment}. Using this simulation and the scoring technologies native to the Geant4 toolkit, we generate a set of candidate decay delays from stopped muons in the scintillator. These candidates are then analyzed with the same general binned-likelihood methodology used for the experimental data in Section~\ref{sec:stat-anal}, but with a simplified signal-only model appropriate to the absence of detector background and electronics effects.
+        The simulation is intentionally limited in scope: only the wooden ``light-tight box'', lead brick shielding, and plastic scintillator are modeled, while photomultiplier response, optical photon transport, electronics thresholds, and accidental coincidences are not simulated.
+        Consequently, the simulated $\Delta t$ spectrum is expected to follow an ideal exponential distribution for muon decay in vacuum, up to the imposed acquisition window.
+
+    \section{Geant4 toolkit overview}
+        Geant4 is a general-purpose Monte Carlo toolkit for simulating the transport and interaction of particles in matter, including detailed geometry and a modular physics-process framework \cite{Geant4Agostinelli2003}.
+        This application follows the workflow described in the Geant4 Example B1 documentation: the geometry and materials are defined in \texttt{DetectorConstruction}, the particle source is implemented in \texttt{PrimaryGeneratorAction}, and step-, event-, and run-level user actions accumulate quantities of selected interest (used to calculate $\tau_\mu$ and verify model validity) and report run summaries, with the same action-registration pattern supporting both sequential and multi-threaded execution \cite{Geant4ExampleB1Readme}.
+
+        A Geant4 multi-threaded build was used to accelerate event generation, and Qt/OpenGL visualization was used for geometry inspection and qualitative validation of particle trajectories. Visuals of the experimental simulation rendered using Geant4 are provided in Appendix~\ref{appsec:sim-photos}.
+
+    \section{Geometry and materials}
+        \subsection{Scintillator geometry and shielding}
+            The Geant4 geometry was constructed to match the laboratory apparatus at true scale, with dimensions taken from direct measurements of the setup. The wood container had dimensions $47\times27\times28.5~\unit{cm}^3$, each of the four lead bricks that were stacked as shielding had dimensions $20.5\times5.5\times10.5~\unit{cm}^3$, and the plastic scintillator (measured using the similar-but retired pedagogical unit imaged in Appendix~\ref{appsec:photos}) had dimensions $16\times16\times1.5~\unit{cm}^3$.
+            To keep the simulation focused and computationally light, only these main structural elements that influence muon stopping and acceptance were modeled.
+            All components were placed using the same relative positions and orientations as the physical setup, and Geant4 overlap checking was enabled to ensure that the final placement was geometrically valid.
+            Geometry visualization was used throughout development as a qualitative validation step verifying that tracks, shielding coverage, and the scintillator placement were consistent with expectation.
+
+            \begin{figure}[ht]
+                \centering
+                \begin{subfigure}[t]{0.48\textwidth}
+                    \centering
+                    \includegraphics[width=\textwidth]{photos/benchtop_LTB.jpg}
+                    \caption{Benchtop laboratory setup.}
+                    \label{fig:ltb-benchtop}
+                \end{subfigure}
+                \hfill
+                \begin{subfigure}[t]{0.48\textwidth}
+                    \centering
+                    \includegraphics[width=\textwidth]{photos/G4_muLT_Geom_Crop.png}
+                    \caption{Geant4 geometry model.}
+                    \label{fig:geant-geometry-render}
+                \end{subfigure}
+
+                \caption{Comparison between the physical apparatus and the corresponding Geant4 geometry.}
+                \label{fig:bench-vs-geant}
+            \end{figure}
+        
+        \newpage
+        \subsection{Sensitive detector / scoring definitions}
+            In this simulation, the scintillator is treated as a G4 scoring volume: rather than simulating optical photon transport and photomultiplier response, the code records quantities of particle interactions in the scintillator.
+            Two output files are produced:
+            \begin{itemize}
+                \item \texttt{scintillator\_scoring.csv}, containing event-level summaries such as total energy deposited in the scintillator and flags indicating whether a muon and/or an $e^\pm$ contributed.
+                \item \texttt{muon\_lifetime\_candidates.csv}, containing 'candidate' decay delays $\Delta t$ for events consistent with a stopped muon followed by a matched decay electron/positron.
+            \end{itemize}
+
+    \section{Primary generation}
+        \subsection{Lab-proximity atmospheric muon model}
+            In the real experiment, the detector sees muons that are produced high in the atmosphere and arrive at the lab with a broad distribution of energies and directions. Simulating that entire chain is beyond the scope of this project, and it's unnecessary for the more narrow question that I care about here: given a muon that reaches the apparatus and comes to rest in the scintillator, does the simulated decay-time spectrum reproduce the known muon lifetime?
+
+            For that reason, I model the incident flux at ``lab proximity'' by injecting $\mu^+$ primaries from a rectangular source plane located just above the top of the shielding. Each event begins by sampling a random $(x,z)$ position uniformly over this plane, then sampling a downward direction within a restricted cone. This produces a simple planar-flux: muons rain downward across the setup with some controllable angular spread, without overcomplicating the model nor simulation.
+
+        \subsection{Angular and energy distributions}
+            The muon direction is sampled from a downward hemisphere but limited to a maximum zenith angle (chosen along the $y$-axis) $\theta_{\max}$, so that most primaries point toward the apparatus instead of wasting statistics into the aether of the world volume. Within this cone, the distribution is weighted by a polar-angle dependence $p(\theta)\propto \cos^2\theta$. The azimuthal angle $\phi$ is sampled uniformly in $[0,2\pi)$ and $\cos\theta$ is sampled on $[\cos\theta_{\max},1]$ with a $\cos^2\theta$ weight, producing momentum directions of the form
+            \begin{equation}
+                \hat{\mathbf{p}} =
+                (\sin\theta\cos\phi,\,-\cos\theta,\,\sin\theta\sin\phi).
+            \end{equation}
+
+            As mentioned earlier in this report, physically realistic muon spectrum at sea level has a mean energy in the multi-GeV range ($\sim 4~\unit{GeV}$ \cite{Cosmic-Muons}). Although we might sacrifice a bit of physical realism, narrowing our attention to the scope of this thesis, we primarily care about observing \emph{stopped} muons. It ends up that high-energy muons overwhelmingly traverse the detector without stopping. If I were to inject only multi-GeV muons, an impractically large number of primaries would be required to collect a statistically useful sample of stopped-muon decays in the scintillator. For example, I originally set a run at $2~\unit{GeV}$ with 10,000,000 $\mu^+$ (that took 15 minutes to simulate) which resulted in only three decay candidates.
+
+            Therefore, in this simulation I treat the number of primaries, primary muon kinetic energy, and the maximum zenith angle as tunable save-time-sampling parameters rather than a faithful reproduction of the sea-level spectrum. I chose a fixed energy and a cone tight enough that encloses the geometries to increase the probability of stopping in the scintillator while keeping the geometry and interaction physics unchanged. Once the analysis selects only events where the muon stops and later decays, the extracted lifetime should be consistent with the known $\mu^+$ lifetime within statistical uncertainty. The table below provides a reference to the three tunable parameters I used in my reported run in Section~\ref{sec:sim-data}:
+
+            \begin{table}[ht]
+                \centering
+                \caption{Primary-generation parameters used for the reported Geant4 production run.}
+                \label{tab:geant4_primary_params}
+                \begin{tabular}{ll}
+                    \hline
+                    Parameter & Value \\
+                    \hline
+                    Maximum zenith angle, $\theta_{\max}$ & $30^\circ$ \\
+                    Primary kinetic energy, $K$ ($\mu^+$) & \SI{200}{MeV} \\
+                    Number of primaries thrown, $N_{\mathrm{prim}}$ & \num{5000000} \\
+                    \hline
+                \end{tabular}
+            \end{table}
+
+    \section{Physics processes}
+        \subsection{Electromagnetic interactions and energy loss}
+            Once a muon enters the apparatus, the main mechanism that determines whether it stops in the scintillator is electromagnetic energy loss in matter. In the energy range relevant to this simulation, muons lose energy predominantly through ionization and excitation of the material. Geant4 models this continuous slowing down through its standard electromagnetic processes, which are included in the reference physics list used in this report.
+
+            All production runs discussed in this chapter use the Geant4 reference physics list \texttt{FTFP\_BERT}. This list provides a validated, general-purpose set of electromagnetic and hadronic physics models suitable for particle transport in matter, and is widely used (across all the G4-native basic examples) as a default starting point in Geant4 applications \cite{Geant4PhysicsListGuide}. The most important consequence of this choice of physics list is that it yields realistic stopping behavior for muons traversing wood, lead, and plastic scintillator, and it produces physically agreeable secondary $e^\pm$ activity through electromagnetic interactions.
+
+        \subsection{Decay at rest and secondary production}
+            Much like Chapter~\ref{ch:experiment}, the observable of interest in this chapter is the decay-time delay $\Delta t$ between a stopped muon and its decay electron/positron observed in the scintillator. Geant4 includes muon decay through its standard decay process framework, with the muon treated as an unstable particle that decays according to its intrinsic lifetime. You may, at this point, notice the irony in this section: I am essentially extracting information that has already been hard-coded into the Geant4 physics framework. This chapter does not aim to claim novelty nor nuance in an attempt to out-measure the Particle Data Group. Rather, it is a controlled exercise in modeling: build a detector, throw particles at it, define what an ``event'' means, and then see whether the analysis recovers a quantity that we already know should be there.
+
+            In this simulation, $\mu^+$ primaries were used so that disappearance is dominated by ordinary decay rather than nuclear capture (which complicates $\mu^-$ behavior in matter).
+            For events where the muon stops in the scintillator, the simulation produces a decay $e^\pm$ and neutrinos. Since neutrinos do not deposit measurable energy in the scintillator we sanely neglect them as we did in the laboratory experiment. The event-selection and scoring logic uses the $e^\pm$ activity as the analog of the experimental second pulse.
+
+    \section{Digitization / analysis interface}
+        \subsection{From energy deposition to event selection logic}
+            In the laboratory experiment, a ``decay event'' is defined by analog electronics: scintillation light produces a PMT pulse, discriminator thresholds and timing logic enforce a start/stop ordering, and the TAC encodes $\Delta t$ as an output voltage. In the simulation, no PMT or electronics chain is modeled; instead, the scintillator is treated as a truth-level scoring volume. Each Geant4 step occurring in the scintillator records the deposited energy and the particle identity. This way, event selection is able to be defined directly in terms of particle transport information. It's a very nifty feature of using the Geant4 simulation toolkit since each particle trajectory carries with it a unique signature with parent linkage that can be referenced directly.
+
+            For each event, first we identify when the primary muon comes to rest in the scintillator (\textbf{stop}), then searching the next steps for a subsequent decay $e^\pm$ associated with that muon via Geant4's track parentage information. The candidate decay delay is defined as
+            \begin{equation}
+                \Delta t \equiv t_{e^\pm} - t_{\mu,\mathrm{stop}},
+            \end{equation}
+            and events with $\Delta t>0$ are written to \texttt{muon\_lifetime\_candidates.csv}. A separate event-summary file, \texttt{scintillator\_scoring.csv}, acted as the record-keeper for some nice-to-know quantities such as total energy deposition and whether muon and/or $e^\pm$ activity occurred in the scintillator.
+
+            Because this event definition is based on truth-level timing and parentage information, it removes several effects that must be handled in experimental data: discriminator thresholds, PMT gain fluctuations, finite timing resolution, pulse overlap, and background noise. \emph{Ahh $\sim$ essence of the spherical cow.} This is an intentionally \emph{idealized} dataset whose purpose is to validate the geometry, stopping behavior, and lifetime-extraction pipeline rather than to reproduce every feature of the laboratory readout.
+
+        \subsection{Producing an MCA-like time spectrum}
+            To compare directly with the experimental analysis in Section~\ref{sec:stat-anal}, the simulated $\Delta t$ candidates are histogrammed into a fixed acquisition window matching the MCA range used in the laboratory experiment. In this work the window is taken as $0 \le \Delta t \le 10~\mu\unit{s}$, and candidates with $\Delta t>10~\mu\unit{s}$ are put into a single overflow bin. The overflow bin is a natural consequence of the exponential tail, in any test runs of varying parameters the amount of decay candidates in the overflow bin were much less than $1\%$ of the number in the fit window and is therefore negligible.
+
+            The resulting binned spectrum is then fit with an exponential model using a binned Poisson likelihood, as in \ref{sec:stat-anal} but without an explicit background term $r_b$. The absence of this background rate term is reflective of the idealized nature of the simulation. This also means that the dominant uncertainty in the simulated lifetime extraction is clearly statistical rather than systematic.
+
+    \section{Extracting lifetime from simulated data}\label{sec:sim-data}
+
+        \subsection{Binned Poisson likelihood (signal-only with overflow bin)}
+            The simulated candidate decay dataset is analyzed with the same basic discretized exponential model covered in Section~\ref{sec:stat-anal}, but in a simpler form. Because the simulation dataset contains no explicit background component and because the fixed analysis window together with the overflow bin accounts for the full observed candidate sample, the total count $N$ determines the normalization. The fit therefore has only a single free parameter: the lifetime $\tau$.
+
+            \noindent For a finite bin $i$ with edges $[t_{i,L}, t_{i,R}]$, define the exponential probability for that bin as
+            \begin{equation}
+                q_i(\tau) = e^{-t_{i,L}/\tau} - e^{-t_{i,R}/\tau},
+            \end{equation}
+            and for the overflow bin $[T_{\max}, \infty)$,
+            \begin{equation}
+                q_{\mathrm{ov}}(\tau) = e^{-T_{\max}/\tau}.
+            \end{equation}
+            The corresponding expected counts are
+            \begin{equation}
+                \mu_i(\tau) = N\,q_i(\tau),
+                \qquad
+                \mu_{\mathrm{ov}}(\tau) = N\,q_{\mathrm{ov}}(\tau),
+            \end{equation}
+            where $N$ is the total number of simulated candidates included in the histogram, including overflow.
+
+            \noindent Assuming independent Poisson counting statistics, the likelihood is
+            \begin{equation}
+                \mathcal{L}(\tau)
+                =
+                \left[
+                \prod_i
+                \frac{\mu_i(\tau)^{n_i}e^{-\mu_i(\tau)}}{n_i!}
+                \right]
+                \frac{\mu_{\mathrm{ov}}(\tau)^{n_{\mathrm{ov}}}e^{-\mu_{\mathrm{ov}}(\tau)}}{n_{\mathrm{ov}}!},
+            \end{equation}
+            and the best-fit lifetime $\hat{\tau}$ is obtained by minimizing the corresponding negative log-likelihood. The statistical uncertainty is estimated with the same profile-likelihood criterion used in Section~\ref{sec:stat-anal}: for a single parameter of interest, the $1\sigma$ interval is defined by
+            \begin{equation}
+                \Delta(2\mathrm{NLL}) = 1.
+            \end{equation}
+
+            As an additional cross-check, the \emph{unbinned} sample mean $\bar{t}$ offers a decent reference estimate for an ideal exponential distribution, with expected standard error $\sigma_{\bar{t}} \approx \bar{t}/\sqrt{N}$. Agreement between the binned likelihood result and the unbinned mean confirms that the fixed software binning does not introduce a meaningful bias at the precision relevant to the motive of this chapter.
+
+        \subsection{Results}
+            Two simulated datasets are reported. The first is the full production sample, used to minimize statistical uncertainty. The second is a random downsample whose size matches the event count used for the experimental Run~A fit window ($N=5380$).
+
+            \begin{table}[ht]
+                \centering
+                \caption{Muon lifetime extracted from $\Delta t$ candidates using a signal-only binned Poisson likelihood with an overflow bin at $T_{\max}=\SI{10}{\micro\second}$. The pull is defined as $z=(\tau_{\mathrm{fit}}-\tau_{\mathrm{PDG}})/\sigma_\tau$.}
+                \label{tab:geant_tau_results}
+                \begin{tabular}{lrrrr}
+                    \hline
+                    Dataset & $N$ & Overflow & $\tau_{\mathrm{fit}}$ ($\mu$s) & Pull ($\sigma$) \\
+                    \hline
+                    Full simulation & 22020 & 255 & $2.199 \pm 0.014$ & $+0.12$ \\
+                    Downsampled (Run~A-sized) & 5380 & 69 & $2.225 \pm 0.030$ & $+0.93$ \\
+                    \hline
+                \end{tabular}
+            \end{table}
+
+            The full simulation result is closely consistent with the accepted muon lifetime and well within statistical uncertainty, indicating that the geometry, stopped-muon event definition, and signal-only likelihood analysis recover the expected decay constant. The downsampled result is statistically consistent as well, but with a visibly broader uncertainty and a larger fluctuation of the central value. This is the expected behavior of a smaller sample and provides a useful point of comparison with the experimental dataset, where statistical limitations are much more severe.
+
+% =========================
+% 5. Conclusion
+% =========================
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+    \section{Summary of results}
+
+        This project studied the muon lifetime from three complementary approaches: a full theoretical derivation from first principles, a calibrated and moderately large data-set laboratory measurement, and a scoped-relevant computational simulation of the laboratory performed experiment. The theoretical approach showed how the weak charged-current interaction, in the low-energy Fermi limit, gives a theoretical expectation to compare against the experimental and simulation results. It also shows how the observed muon lifetime is controlled by the effective strength of the low-energy weak interaction. The experimental measurement then tested this prediction using stopped atmospheric muons in a scintillator, while the Geant4 simulation provided a controlled check of the detector geometry, event-selection logic, and lifetime-fitting methodologies used throughout this work. The culminating result of this project is that all three approaches paint the same beautiful physical picture on three different canvases: the muon lifetime is on the order of microseconds, and both the measured and simulated values are consistent with the accepted benchmark within statistical uncertainty.
+
+        The main lifetime values discussed throughout the report are summarized in
+        Table~\ref{tab:final-lifetime-comparison}.
+
+        \begin{table}[H]
+            \centering
+            \small
+            \renewcommand{\arraystretch}{1.22}
+            \begin{threeparttable}
+            \begin{tabularx}{\textwidth}{@{}p{0.28\textwidth} p{0.38\textwidth} X@{}}
+                \toprule
+                \textbf{Source} & \textbf{Method} & \textbf{Lifetime value} \\
+                \midrule
+
+                Accepted benchmark
+                & PDG / MuLan
+                & $\tau_{\mathrm{PDG}} = 2.1969811~\unit{\mu s}$ \\
+
+                Theory
+                & Leading-order Fermi theory
+                & $\tau_{\mathrm{theory}} \approx 2.2~\unit{\mu s}$ \\
+
+                \hdashline
+
+                Experiment, Run A
+                & 15-day stopped-muon dataset
+                & $\hat{\tau}_A = 2.17^{+0.03}_{-0.09}~\unit{\mu s}$ \\
+
+                Experiment, Run B
+                & 19-day preamplifier-swap dataset
+                & $\hat{\tau}_B = 2.01 \pm 0.06~\unit{\mu s}$ \\
+
+                Combined diagnostic
+                & Binwise-summed A+B fit
+                & $\hat{\tau}_{A+B} \approx 2.10 \pm 0.04~\unit{\mu s}$ \\
+
+                \hdashline
+
+                Simulation
+                & Full Geant4 sample
+                & $\tau_{\mathrm{sim}} = 2.199 \pm 0.014~\unit{\mu s}$ \\
+
+                Simulation
+                & Run-A-sized downsample
+                & $\tau_{\mathrm{sim}} = 2.225 \pm 0.030~\unit{\mu s}$ \\
+
+                \bottomrule
+            \end{tabularx}
+            \caption{Summary of muon lifetime values throughout this report.}
+            \label{tab:final-lifetime-comparison}
+            \end{threeparttable}
+        \end{table}
+
+        \medskip
+        \noindent\textbf{Accepted benchmark and theory.}
+        \begin{itemize}[leftmargin=*]
+            \item The accepted benchmark is the reference value used throughout the report for
+            comparison with the theoretical estimate, experimental fits, and simulation results.
+
+            \item The leading-order Fermi-theory result is intended to show why the muon lifetime lies on the microsecond scale from the strength of the charged weak interaction and the available
+            three-body phase space.
+        \end{itemize}
+
+        \medskip
+        \noindent\textbf{Experimental measurements and diagnostics.}
+        \begin{itemize}[leftmargin=*]
+            \item Run A is the headline experimental measurement of this thesis. It is consistent
+            with the accepted lifetime within the extracted uncertainty and was taken under the
+            most stable signal-conditioning configuration.
+
+            \item Run B is taken as an secondary electronics-sensitivity study. The lower fitted
+            lifetime and larger background rate indicate that changing the preamplifier changed the
+            effective pulse-conditioning environment.
+
+            \item The combined A+B fits are included only as diagnostic checks. Although combining
+            data can reduce apparent statistical uncertainty, the instrument change between runs
+            makes the combined values less trustworthy as final measurements.
+        \end{itemize}
+
+        \medskip
+        \noindent\textbf{Simulation results.}
+        \begin{itemize}[leftmargin=*]
+            \item The full Geant4 sample shows that the modeled geometry, stopped-muon event
+            definition, and fitting pipeline recover the expected lifetime under idealized conditions.
+
+            \item The Run-A-sized downsample demonstrates the statistical broadening expected when
+            the simulated sample size is made comparable to the experimental Run A fit window.
+        \end{itemize}
+
+        \newpage
+
+    \section{Comparison of theory, experiment, and simulation}
+
+        The theoretical calculation is the cleanest description of the underlying physics. It begins from the structure of the weak interaction and leads to the Fermi-theory decay rate
+        \[
+            \Gamma_0
+            =
+            \frac{G_{\mathrm F}^2m_\mu^5}{192\pi^3}.
+        \]
+        The Fermi constant sets the weak-interaction strength, while the three-body phase space produces the strong $m_\mu^5$ dependence. Its limitation, at the level presented in this thesis, is that it is a leading-order calculation. More precise work requires finite electron-mass corrections, radiative corrections, renormalization, and higher-order electroweak effects.
+
+        The experimental measurement is the most direct test of the lifetime in the laboratory. It uses the double-pulse signature of a stopped cosmic-ray muon followed by a delayed decay electron or positron. Run A produced the best experimental result of this project,
+        \[
+            \hat{\tau}_A = 2.17^{+0.03}_{-0.09}~\unit{\mu s},
+        \]
+        which is consistent with the accepted lifetime. This agreement is satisfying because the measurement required many practical steps beyond the simple exponential model: pulse-shaping, TAC timing, MCA calibration, fit-window selection, background modeling, and profile-likelihood uncertainty estimation.
+
+        The Geant4 simulation occupies the middle ground between theory and experiment. It is not an independent measurement of a fundamental constant, because the muon lifetime is already encoded in the Geant4 decay process. Its value is that it tests the geometry, stopping behavior, event definition, and analysis pipeline in a controlled setting. The full simulation result,
+        \[
+            \tau_{\mathrm{sim}} = 2.199 \pm 0.014~\unit{\mu s},
+        \]
+        shows that the analysis method recovers the expected lifetime when detector backgrounds and electronics effects are removed. The Run-A-sized downsample further shows how statistical uncertainty grows when the sample size is made comparable to the experimental dataset.
+
+    \newpage
+    \section{Final thoughts and lessons learned}
+
+        The main strength of this project is that the same physical quantity was approached from three genuinely different angles. The theory chapter explains the lifetime from the weak interaction, the experiment extracts it from real detector data, and the simulation checks the analysis under controlled conditions. Together, these approaches form a stronger story than any one of them would alone.
+
+        The experimental portion was also the hardest part of the project. The measurement is conceptually simple, but the apparatus is not. A significant practical difficulty was a fixed-period ringing feature in the timing spectrum. This was ultimately best understood as an electronics artifact caused by over-amplification. That was an important (and two week delaying) lesson; the detector and electronics are not passive observers, and it takes a fair amount of trial and tribulation to diagnose and understand where an error occurs whether its critical or not. They can create structure on the same timescale as the physical signal, and a successful lifetime measurement depends on recognizing and controlling those instrumental effects.
+
+        The comparison between Run A and Run B reinforced the same point. Changing the preamplifier changed the pulse-conditioning environment enough to alter the fitted background behavior and shift the extracted lifetime. The attempt to combine the runs was useful only in the sense that it failed to produce a cleaner physical result, and failure is a way to learn what works and what doesn't! It showed that more data does not immediately lead to better results, particularly if the apparatus changes in between acquisitions. A larger dataset only improves the measurement when the underlying detector response remains stable.
+
+        The simulation had the opposite limitation. It was intentionally clean. There was no optical photon transport, no discriminator thresholds, no pulse overlapping, and no accidental coincidences of multiple signals occuring under the instruments time resolution capabilities. This made it excellent for validating the geometry and fitting pipeline, but it also means that the simulation should not be mistaken for a complete model of the laboratory apparatus. A more complete future simulation would need to include the optical and electronics response in order to reproduce the distortions seen in the real data, which sounded fun to implement, but graduating on time sounded better.
+
+        Overall, this project succeeded in its main goal. It connected the formal structure of relativistic quantum field theory to a real tabletop measurement and then to a computational model of the apparatus. The final result is a demonstration that the muon lifetime can be understood as a theoretical prediction, an experimental observable, and a simulated decay process within one coherent framework.
+
+% =========================
+% Appendices
+% =========================
+\appendix
+
+\chapter{Additional derivations and problems on the matter of theory}\label{app:extra-examples}
+    \section{The simple harmonic oscillator}
+
+    To see Eq.~\eqref{eq:E-L-EoM} in \emph{action} (pun intended), let's apply it to a basic Newtonian system, the simple harmonic oscillator of a particle in one dimension ($\vb x = x$). The potential energy function for this system is $U(x) = \tfrac{1}{2}k_\text{s}x^2$ (where $k_\text{s}$ is the spring constant) and the particle's kinetic energy is $T(x) = \tfrac{1}{2}m\dot{x}^2$ (where $m$ is the mass of the particle). Using the definition of the Lagrangian from Eq.~\eqref{eq:lagrangian-def}, we have
+    \[
+        L = \frac{1}{2}m\dot{x}^2 - \frac{1}{2}k_\text{s}x^2.
+    \]
+    The derivatives that enter the Euler--Lagrange equation are
+    \[
+        \frac{\partial L}{\partial x} = -k_\text{s}x,
+        \qquad
+        \frac{\partial L}{\partial \dot x} = m\dot{x}
+        \implies
+        \frac{d}{dt}\left(\frac{\partial L}{\partial \dot x}\right) = m\ddot{x}.
+    \]
+    Therefore the equation of motion given by Eq.~\eqref{eq:E-L-EoM} is
+    \[
+        -k_\text{s}x = m\ddot{x}
+        \iff
+        F = ma.
+    \]
+    Which, is a reexpression of Newton's Second Law via Hooke's Law!
+
+
+\section{Deriving the Wave Equation from our String}
+
+    We now wish to find the equation of motion for a single particle along this spring. This can be found by applying the Euler--Lagrange equation, Eq.~\eqref{eq:E-L-EoM}, to the discrete string Lagrangian in Eq.~\eqref{eq:Lag-spring-string-full}:
+    \[
+        \frac{\partial L}{\partial \dot\phi_i}
+        =
+        m\dot\phi_i
+        \implies
+        \frac{d}{dt}\left(\frac{\partial L}{\partial \dot\phi_i}\right)
+        =
+        m\ddot\phi_i.
+    \]
+    Finding the partial of the Lagrangian with respect to $\phi_i$ is a little trickier since the potential energy of $\phi_i$ is dependent on the constraints between its nearest neighbors. Without considering the boundary particles at $1$ and $N$, we can find that the derivative carries through the sum, leaving \emph{nonzero} values for $\phi_{i-1},\;\phi_i,\;\phi_{i+1}$:
+    \[
+        \frac{\partial L}{\partial \phi_i}
+        =
+        \frac{\partial}{\partial \phi_i}
+        \left(
+            \dots
+            -\frac{1}{2}k_s\phi_i^2
+            -\frac{1}{2}k_a\phi_i^2
+            +k_a\phi_i\phi_{i-1}
+            +\dots
+            +k_a\phi_{i+1}\phi_i
+            -\frac{1}{2}k_a\phi_i^2
+            +\dots
+        \right),
+    \]
+    \[
+        \frac{\partial L}{\partial \phi_i}
+        =
+        -k_s\phi_i
+        -k_a\phi_i
+        +k_a\phi_{i-1}
+        +k_a\phi_{i+1}
+        -k_a\phi_i
+        =
+        -k_s\phi_i
+        +k_a\left(\phi_{i-1}-2\phi_i+\phi_{i+1}\right).
+    \]
+    Therefore, our equation of motion for any interior oscillator is
+    \begin{equation}
+        m\ddot\phi_i
+        -
+        k_a\left(\phi_{i+1}-2\phi_i+\phi_{i-1}\right)
+        =
+        -k_s\phi_i.
+        \label{eq:app-discrete-string-eom}
+    \end{equation}
+
+    Our final step to consider for this exact system is taking the discrete chain of oscillators to the continuum limit by taking the number of oscillators to infinity, and their separation $\Delta x$ to zero. In this continuum, our indexed displacement quantities become a continuous function $\phi_i \equiv \phi(x_i) \to \phi(x)$.
+
+    Let's divide Eq.~\eqref{eq:app-discrete-string-eom} by $m$, and make some definitions. We call $\rho \equiv m/\Delta x$ to be the string's linear mass density, $\kappa \equiv k_a\Delta x$ to be the minimum tension force exerted by the connecting springs, and finally $\sigma \equiv (k_s/m)^{1/2}$ to be any one mass's angular frequency (due to its own vertical spring). Thus Eq.~\eqref{eq:app-discrete-string-eom} becomes
+    \begin{equation}
+        \ddot\phi_i
+        -
+        \frac{\kappa}{\rho}
+        \left(
+            \frac{\phi_{i+1}-2\phi_i+\phi_{i-1}}{\Delta x^2}
+        \right)
+        =
+        -\sigma^2\phi_i.
+        \label{eq:app-discrete-string-scaled}
+    \end{equation}
+    Now taking Eq.~\eqref{eq:app-discrete-string-scaled} to the limit as $\Delta x \to 0$ and $\phi_i \to \phi$, we find from the definition of derivatives that the equation of motion becomes the standard wave equation for a string under tension!
+    \begin{equation}
+        \boxed{
+        \frac{\partial^2\phi}{\partial t^2}
+        -
+        \frac{\kappa}{\rho}
+        \frac{\partial^2 \phi}{\partial x^2}
+        =
+        -\sigma^2\phi
+        }
+        \label{eq:app-string-wave-equation}
+    \end{equation}
+
+\section{Evaluating a Field's Euler--Lagrange Equation}
+
+    Recall from Eq.~\eqref{eq:free-scalar-lag} that the Lagrangian density for our field is
+    \[
+        \Lag
+        =
+        \frac{1}{2}\partial^\mu\phi\,\partial_\mu\phi
+        -
+        \frac{1}{2}\sigma^2\phi^2.
+    \]
+    This expression is the relativistic scalar-field version of the continuum Lagrangian density motivated in Eq.~\eqref{eq:scalar-field-action}. We can simplify the notation by introducing the substitution
+    \[
+        \psi_\mu \equiv \partial_\mu\phi.
+    \]
+    Since
+    \[
+        \partial^\mu\phi
+        =
+        g^{\mu\nu}\partial_\nu\phi
+        =
+        g^{\mu\nu}\psi_\nu
+        \equiv
+        \psi^\mu,
+    \]
+    the kinetic term may be written as
+    \[
+        \frac{1}{2}\partial^\mu\phi\,\partial_\mu\phi
+        =
+        \frac{1}{2}\psi^\mu\psi_\mu
+        =
+        \frac{1}{2}g^{\alpha\beta}\psi_\alpha\psi_\beta.
+    \]
+    Therefore,
+    \[
+        \Lag
+        =
+        \frac{1}{2}g^{\alpha\beta}\psi_\alpha\psi_\beta
+        -
+        \frac{1}{2}\sigma^2\phi^2.
+    \]
+
+    Our last tool is the fact that
+    \[
+        \frac{\partial \psi_\alpha}{\partial \psi_\mu}
+        =
+        \delta^\mu_\alpha,
+    \]
+    where $\delta^\mu_\alpha$ is the Kronecker delta($1$ if the upper and lower indices match, and $0$ otherwise).
+
+    Let us now find the derivative needed in the field Euler--Lagrange equation, Eq.~\eqref{eq:E-L-field}:
+    \[
+        \frac{\partial \Lag}{\partial \psi_\mu}
+        =
+        \frac{\partial}{\partial\psi_\mu}
+        \left(
+            \frac{1}{2}g^{\alpha\beta}\psi_\alpha\psi_\beta
+        \right)
+        -
+        \cancelto{0}{
+        \frac{\partial}{\partial\psi_\mu}
+        \left(
+            \frac{1}{2}\sigma^2\phi^2
+        \right)
+        }.
+    \]
+    By the product rule,
+    \[
+        \frac{1}{2}g^{\alpha\beta}
+        \left(
+            \frac{\partial\psi_\alpha}{\partial\psi_\mu}\psi_\beta
+            +
+            \psi_\alpha\frac{\partial\psi_\beta}{\partial\psi_\mu}
+        \right)
+        =
+        \frac{1}{2}g^{\alpha\beta}
+        \left(
+            \delta^\mu_\alpha\psi_\beta
+            +
+            \psi_\alpha\delta^\mu_\beta
+        \right).
+    \]
+    Distributing the spacetime metric $g^{\alpha\beta}$ back in to reorient the indices on $\psi$, we obtain
+    \[
+        \frac{1}{2}g^{\alpha\beta}\psi_\beta\delta^\mu_\alpha
+        +
+        \frac{1}{2}g^{\alpha\beta}\psi_\alpha\delta^\mu_\beta
+        =
+        \frac{1}{2}\psi^\alpha\delta^\mu_\alpha
+        +
+        \frac{1}{2}\psi^\beta\delta^\mu_\beta
+        =
+        \frac{1}{2}\psi^\mu
+        +
+        \frac{1}{2}\psi^\mu.
+    \]
+    \[
+        \therefore\;
+        \boxed{
+        \psi^\mu
+        =
+        \partial^\mu\phi
+        =
+        \frac{\partial \Lag}{\partial \psi_\mu}
+        =
+        \frac{\partial \Lag}{\partial(\partial_\mu\phi)}
+        }
+    \]
+
+    \section{Deriving the field Euler--Lagrange equation}\label{appsec:derive-field-euler-lagrange}
+
+        In Section~\ref{sec:building-a-string-from-fields}, the discrete chain of coupled oscillators
+        was promoted into a continuous field theory. The important conceptual step was that the
+        discrete coordinates $\phi_i(t)$ became a continuous field $\phi(x)$, where
+        $x^\mu=(t,\mathbf x)$. In this language, the action is no longer a functional of a single
+        trajectory $\mathbf x(t)$, but rather a functional of the full field configuration $\phi(x)$.
+        This derivation follows concepts outlined in D. Tong's lecture notes on QFT and
+        pedagogically follows the same structure of Section~\ref{sec:action-principle}
+        \cite{TongQFTNotes,GoodVibrationsVariationalCalculus}.
+
+        The covariant scalar-field action introduced in Eq.~\ref{eq:scalar-field-action} has the form
+        \[
+            S[\phi]
+            =
+            \int \mathrm d^4x\; \Lag(\phi,\partial_\mu\phi).
+        \]
+        Here the Lagrangian density $\Lag$ is treated as a function of the field $\phi$ and its first
+        spacetime derivatives $\partial_\mu\phi$. This means that, in four-dimensional spacetime, we
+        are treating
+        \[
+            \phi,
+            \qquad
+            \partial_t\phi,
+            \qquad
+            \partial_x\phi,
+            \qquad
+            \partial_y\phi,
+            \qquad
+            \partial_z\phi
+        \]
+        as the independent ingredients that enter the Lagrangian density.
+
+        To derive the equation of motion, we vary the field by a small amount,
+        \[
+            \phi(x) \to \phi(x) + \delta\phi(x),
+        \]
+        where the variation $\delta\phi$ is assumed to vanish on the boundary of the spacetime
+        region being integrated over. This is the field-theory analogue of requiring the endpoint
+        variations to vanish in the ordinary derivation of the Euler--Lagrange equation.
+
+        The first-order change in the action is
+        \begin{align*}
+            \delta S
+            &=
+            \delta
+            \int \mathrm d^4x\; \Lag(\phi,\partial_\mu\phi)
+            \\[0.5em]
+            &=
+            \int \mathrm d^4x\; \delta\Lag.
+        \end{align*}
+        Since $\Lag$ depends on both $\phi$ and $\partial_\mu\phi$, its variation is
+        \begin{equation}
+            \delta\Lag
+            =
+            \pdv{\Lag}{\phi}\delta\phi
+            +
+            \pdv{\Lag}{(\partial_\mu\phi)}
+            \delta(\partial_\mu\phi).
+            \label{eq:variation-lagrangian-density-app}
+        \end{equation}
+        The variation and spacetime derivative commute, so
+        \begin{equation}
+            \delta(\partial_\mu\phi)
+            =
+            \partial_\mu(\delta\phi).
+            \label{eq:variation-commutes-derivative-app}
+        \end{equation}
+        Substituting Eq.~\ref{eq:variation-commutes-derivative-app} into
+        Eq.~\ref{eq:variation-lagrangian-density-app} gives
+        \[
+            \delta S
+            =
+            \int \mathrm d^4x\;
+            \left[
+                \pdv{\Lag}{\phi}\delta\phi
+                +
+                \pdv{\Lag}{(\partial_\mu\phi)}
+                \partial_\mu(\delta\phi)
+            \right].
+        \]
+
+        The second term contains a derivative acting on $\delta\phi$, so we integrate it by parts:
+        \begin{align*}
+            \int \mathrm d^4x\;
+            \pdv{\Lag}{(\partial_\mu\phi)}
+            \partial_\mu(\delta\phi)
+            &=
+            \int \mathrm d^4x\;
+            \partial_\mu
+            \left[
+                \pdv{\Lag}{(\partial_\mu\phi)}
+                \delta\phi
+            \right]
+            -
+            \int \mathrm d^4x\;
+            \partial_\mu
+            \left[
+                \pdv{\Lag}{(\partial_\mu\phi)}
+            \right]\delta\phi.
+        \end{align*}
+        The first term on the right-hand side is a boundary term. Since we chose
+        $\delta\phi=0$ on the boundary, this term vanishes. Therefore the variation of the action
+        becomes
+        \[
+            \delta S
+            =
+            \int \mathrm d^4x\;
+            \left[
+                \pdv{\Lag}{\phi}
+                -
+                \partial_\mu
+                \left(
+                    \pdv{\Lag}{(\partial_\mu\phi)}
+                \right)
+            \right]\delta\phi.
+        \]
+
+        The action principle requires the physical field configuration to make the action stationary,
+        so $\delta S=0$. Since $\delta\phi$ is otherwise arbitrary, the bracketed expression multiplying
+        $\delta\phi$ must vanish:
+        \[
+            \pdv{\Lag}{\phi}
+            -
+            \partial_\mu
+            \left(
+                \pdv{\Lag}{(\partial_\mu\phi)}
+            \right)
+            =
+            0.
+        \]
+        This is the field-theory Euler--Lagrange equation quoted in Eq.~\ref{eq:E-L-field}. It is the
+        direct generalization of the ordinary Euler--Lagrange equation from a single generalized
+        coordinate $q(t)$ to a continuous field $\phi(x)$.
+
+    \newpage
+    \section{Noether's theorem for spacetime translations}\label{appsec:noethers-spacetime}
+        A particularly important class of symmetries are spacetime translations,
+        \begin{equation}
+            x^\mu \rightarrow x^\mu + a^\mu,
+        \end{equation}
+        which leave the action invariant provided the Lagrangian has no explicit coordinate dependence.
+
+        Applying Noether's procedure to this symmetry yields the conserved current
+        \begin{equation}
+            T^{\mu\nu}
+            =
+            \frac{\partial \mathcal L}{\partial (\partial_\mu \phi)}\,\partial^\nu \phi
+            - g^{\mu\nu}\mathcal L,
+        \end{equation}
+        known as the \emph{energy--momentum tensor}. The associated conservation law,
+        \begin{equation}
+            \partial_\mu T^{\mu\nu} = 0,
+        \end{equation}
+        encodes conservation of energy and momentum. This quality is pivotal to everything in physics, from Newton's laws of motion to Einsteins theory of relativity, and is foundational in courses on introductory physics up to and beyond graduate level research.
+
+    \newpage
+    \section{Gamma matrices and their role in the Dirac theory}\label{appsec:gamma-matrices}
+
+        The Dirac gamma matrices $\gamma^\mu$ are the objects that make it possible to write a
+        relativistic wave equation for spin-$1/2$ particles in a compact, Lorentz-covariant form. They
+        are not four-vectors themselves, but rather $4\times 4$ matrices whose algebra is designed to
+        reproduce the spacetime metric. They are defined by
+        \begin{equation}
+            \{\gamma^\mu,\gamma^\nu\}
+            \equiv
+            \gamma^\mu\gamma^\nu+\gamma^\nu\gamma^\mu
+            =
+            2g^{\mu\nu}.
+            \label{eq:clifford-algebra}
+        \end{equation}
+        With the metric convention
+        $g^{\mu\nu}=\mathrm{diag}(1,-1,-1,-1)$, this implies
+        \begin{equation}
+            (\gamma^0)^2 = I_4,
+            \qquad
+            (\gamma^i)^2 = -I_4,
+            \qquad
+            \gamma^\mu\gamma^\nu=-\gamma^\nu\gamma^\mu
+            \quad
+            (\mu\neq\nu).
+        \end{equation}
+        This algebra (known as the Clifford algebra) is the key reason that the Dirac equation fits snuggly into the relativistic
+        energy-momentum relation. In slash notation, $\slashed{p}\equiv \gamma^\mu p_\mu$, the
+        Clifford algebra gives
+        \begin{equation}
+            \slashed{p}\slashed{p}
+            =
+            \gamma^\mu\gamma^\nu p_\mu p_\nu
+            =
+            p^\mu p_\mu.
+        \end{equation}
+        Thus the Dirac operator $(i\gamma^\mu\partial_\mu-m)$ is very responsible ``square root'' of the Klein--Gordon operator in the sense that applying the conjugate operator precisely returns the relativistic dispersion relation Eq.~\ref{eq:KG-sigma}.
+        The convenient choice of basis representation used in this thesis and throughout Moore \cite{MooreSMWorkbook} is the chiral, or Weyl, representation,
+        \begin{equation}
+            \gamma^0 =
+            \begin{pmatrix}
+                0 & I \\
+                I & 0
+            \end{pmatrix},
+            \qquad
+            \gamma^i =
+            \begin{pmatrix}
+                0 & \sigma^i \\
+                -\sigma^i & 0
+            \end{pmatrix},
+            \label{eq:chiral-gamma-matrices}
+        \end{equation}
+        where $I$ is the $2\times2$ identity matrix and the $\sigma^i$ are the Pauli matrices,
+        \begin{equation}
+            \sigma^1 =
+            \begin{pmatrix}
+                0 & 1 \\
+                1 & 0
+            \end{pmatrix},
+            \qquad
+            \sigma^2 =
+            \begin{pmatrix}
+                0 & -i \\
+                i & 0
+            \end{pmatrix},
+            \qquad
+            \sigma^3 =
+            \begin{pmatrix}
+                1 & 0 \\
+                0 & -1
+            \end{pmatrix}.
+        \end{equation}
+        The matrix $\gamma^5$ is defined by
+        \begin{equation}
+            \gamma^5 \equiv i\gamma^0\gamma^1\gamma^2\gamma^3.
+        \end{equation}
+        In the chiral representation this becomes
+        \begin{equation}
+            \gamma^5 =
+            \begin{pmatrix}
+                -I & 0 \\
+                0 & I
+            \end{pmatrix}.
+        \end{equation}
+        This makes the chiral projection operators especially transparent:
+        \begin{equation}
+            P_L = \frac{1-\gamma^5}{2},
+            \qquad
+            P_R = \frac{1+\gamma^5}{2}.
+            \label{eq:chiral-projectors}
+        \end{equation}
+        These operators project a Dirac spinor into left- and right-chiral components.
+
+        For this thesis, the gamma matrices enter in three important places. First, they appear in
+        the free Dirac Lagrangian,
+        \begin{equation}
+            \Lag_{\mathrm D}
+            =
+            \bar\psi(i\gamma^\mu\partial_\mu-m)\psi.
+        \end{equation}
+        Second, they determine the spinor structure of weak-interaction amplitudes. The
+        charged weak current has the vector-minus-axial-vector form
+        \begin{equation}
+            \bar\psi\,\gamma^\mu(1-\gamma^5)\psi,
+        \end{equation}
+        so the same gamma matrices that define the free Dirac equation also encode the chiral
+        structure of the weak interaction. Finally, the gamma matrices
+        make the spin sums and trace techniques possible when computing $|\mathcal{M}|^2$. They are the fundamental algebraic bridge connecting the Dirac equation, the weak-interaction current, and the final decay-rate calculation.
+
+\chapter{Additional figures on the matter of experimentation}
+    \section{Additional plots and fit diagnostics}\label{appsec:plots-and-fits}
+        The TAC-to-MCA calibration was found to be linear, with
+        \[
+            t(c) = \alpha c + t_0,
+        \]
+        where $\alpha = 0.020105~\mu\mathrm{s/channel}$ and
+        $t_0 = -0.011565~\mu\mathrm{s}$.
+
+        \begin{figure}[h]
+            \centering
+
+            \begin{subfigure}[t]{0.48\textwidth}
+                \centering
+                \includegraphics[width=\textwidth]{figures/TAC_MCA_calibration.png}
+                \caption{Linear TAC-to-MCA calibration fit.}
+                \label{fig:tac-mca-calib-fit}
+            \end{subfigure}
+            \hfill
+            \begin{subfigure}[t]{0.48\textwidth}
+                \centering
+                \includegraphics[width=\textwidth]{figures/TAC_MCA_calibration_residuals.png}
+                \caption{Residuals from the linear calibration fit.}
+                \label{fig:tac-mca-calib-residuals}
+            \end{subfigure}
+
+            \caption{TPG--TAC--MCA calibration. The calibration data are fit to a linear relation between MCA channel number and known TPG time interval, while the residuals show the deviation of each calibration point from the fitted line.}
+            \label{fig:tac-mca-calib}
+        \end{figure}
+
+    \section{Experimental photographs}\label{appsec:photos}
+
+        This section collects a small set of photographs from the muon lifetime experiment. The detector hardware shown in the close-up photographs (scintillator, light guide, and PMT) are retired, inoperable parts of the same type used in the experiment; they are included for completeness and are representative of the active components used during data collection.
+
+        \subsection{Setup, electronics, and run diagnostics}
+
+            \begin{figure}[h]
+                \centering
+
+                \begin{subfigure}[t]{0.45\textwidth}
+                    \centering
+                    \includegraphics[width=\textwidth]{photos/lab_setup_overview_2.jpeg}
+                    \caption{Bench-top overview of the muon lifetime setup during data-taking.}
+                    \label{fig:photo-lab-overview}
+                \end{subfigure}
+                \hfill
+                \begin{subfigure}[t]{0.45\textwidth}
+                    \centering
+                    \includegraphics[width=\textwidth]{photos/hv_supply_display.jpeg}
+                    \caption{Electronics rack used for high voltage, pulse shaping, timing (TAC), and monitoring/histogramming modules.}
+                    \label{fig:photo-nim-rack}
+                \end{subfigure}
+
+                \vspace{0.75em}
+
+                \begin{subfigure}[t]{0.45\textwidth}
+                    \centering
+                    \includegraphics[width=\textwidth]{photos/oscilloscope_traces_overview.jpeg}
+                    \caption{Oscilloscope snapshot used during setup to verify pulse shape and timing behavior in the electronics chain.}
+                    \label{fig:photo-oscope}
+                \end{subfigure}
+                \hfill
+                \begin{subfigure}[t]{0.45\textwidth}
+                    \centering
+                    \includegraphics[width=\textwidth]{photos/counter_timer_display.jpeg}
+                    \caption{Example MCA spectrum display during acquisition, showing events accumulated into time bins via TAC output amplitude.}
+                    \label{fig:photo-mca-spectrum}
+                \end{subfigure}
+
+                \caption{Experimental setup, electronics, and acquisition diagnostics for the muon lifetime measurement.}
+                \label{fig:photo-setup-diagnostics}
+            \end{figure}
+
+            \subsection{Detector hardware}
+
+            \begin{figure}[h]
+                \centering
+
+                \begin{subfigure}[t]{0.52\textwidth}
+                    \centering
+                    \includegraphics[width=\textwidth]{photos/detector_assembly_staged.jpeg}
+                    \caption{Detector hardware laid out: plastic scintillator and photomultiplier tube assembly.}
+                    \label{fig:photo-detector-assembly}
+                \end{subfigure}
+
+                \vspace{0.75em}
+
+                \begin{subfigure}[t]{0.45\textwidth}
+                    \centering
+                    \includegraphics[width=\textwidth]{photos/scintillator_end_closeup.jpeg}
+                    \caption{Close-up of the scintillator end where it was fixed to the PMT.}
+                    \label{fig:photo-lightguide}
+                \end{subfigure}
+                \hfill
+                \begin{subfigure}[t]{0.28\textwidth}
+                    \centering
+                    \includegraphics[width=\textwidth]{photos/scintillator_face.jpeg}
+                    \caption{Close-up of the PMT/internal scintillator face geometry.}
+                    \label{fig:photo-pmt}
+                \end{subfigure}
+
+                \caption{Detector hardware and close-ups showing the optical coupling geometry and PMT assembly.}
+                \label{fig:photo-detector-closeups}
+            \end{figure}
+
+\chapter{Additional descriptions and code blocks on the matter of simulation}
+    \section{Visuals of the geometries modeled and runs using Geant4}\label{appsec:sim-photos}
+        \begin{figure}[h]
+            \centering
+            \includegraphics[width=0.9\textwidth]{photos/G4_muLT_Geometry.png}
+            \caption{Modeled geometry of experimental setup made with Geant4v11.3.2 rendered using OpenGL.}
+            \label{fig:photo-G4-geometry}
+        \end{figure}
+
+        \begin{figure}[h]
+            \centering
+            \includegraphics[width=0.85\textwidth]{photos/G4_muLT_Run.png}
+            \caption{Visualization of run with accumulated 100 trajectories.}
+            \label{fig:photo-G4-tracks}
+        \end{figure}
+
+        \begin{figure}[h!]
+            \centering
+            \includegraphics[width=0.85\textwidth]{photos/G4_muLT_10k.png}
+            \caption{Visualization of run similar to acquisition used for data analysis with accumulated 10,000 trajectories.}
+            \label{fig:photo-G4-craziness}
+        \end{figure}
+    \newpage
+    \section{Code snippets to support the main simulation}
+        
+        This appendix includes selected excerpts from the Geant4 application used in Chapter~\ref{ch:simulation}. The purpose is not to reproduce the full source code, but to document the implementation choices most relevant to the physics result: detector geometry, primary muon generation, event selection, and output of lifetime candidates. Boilerplate Geant4 setup code is omitted unless it directly affects the simulated lifetime spectrum.
+
+        \subsection{DetectorConstruction}
+        \label{app:detector-construction}
+
+        The \texttt{DetectorConstruction} class defines the materials and geometry used in the
+        simulation. The excerpts below show the material definitions, measured apparatus dimensions,
+        and the placement of the scintillator volume used for scoring.
+
+        \lstinputlisting[
+            style=cppthesis,
+            firstline=15,
+            lastline=34,
+            caption={Material definitions and overlap-checking setup in \texttt{DetectorConstruction}.},
+            label={lst:detector-materials}
+        ]{code/DetectorConstruction.cc}
+        \newpage
+        \lstinputlisting[
+            style=cppthesis,
+            firstline=36,
+            lastline=56,
+            caption={Measured detector and shielding dimensions used in the Geant4 geometry.},
+            label={lst:detector-dimensions}
+        ]{code/DetectorConstruction.cc}
+
+        \lstinputlisting[
+            style=cppthesis,
+            firstline=156,
+            lastline=169,
+            caption={Construction and placement of the scintillator volume used in the lifetime analysis.},
+            label={lst:detector-scintillator}
+        ]{code/DetectorConstruction.cc}
+
+        \newpage
+        \subsection{PrimaryGeneratorAction}
+        \label{app:primary-generator-action}
+
+        The \texttt{PrimaryGeneratorAction} class defines the incident muon source. In this simulation,
+        $\mu^+$ primaries are generated from a rectangular source plane above the detector with fixed
+        kinetic energy and a restricted downward angular distribution. This targeted sampling choice
+        increases the rate of stopped muons in the scintillator while keeping the transport and decay
+        physics unchanged.
+
+        \lstinputlisting[
+            style=cppthesis,
+            firstline=14,
+            lastline=61,
+            caption={Primary $\mu^+$ source model, including source-plane sampling and the downward $\cos^2\theta$ angular distribution.},
+            label={lst:primary-generator}
+        ]{code/PrimaryGeneratorAction.cc}
+
+        \subsection{SteppingAction}
+        \label{app:stepping-action}
+
+        The \texttt{SteppingAction} class implements the truth-level event-selection logic used to
+        construct simulated lifetime candidates. It restricts scoring to the scintillator volume,
+        records energy deposition, identifies stopped primary muons, and records later decay
+        electron or positron activity associated with the stopped muon. This is the main code excerpt
+        connecting the Geant4 event record to the lifetime spectrum analyzed in Section~\ref{sec:sim-data}.
+
+        \lstinputlisting[
+            style=cppthesis,
+            firstline=17,
+            lastline=55,
+            caption={Truth-level scintillator scoring and stopped-muon lifetime-candidate selection in \texttt{SteppingAction}.},
+            label={lst:stepping-action}
+        ]{code/SteppingAction.cc}
+
+% ---------- Bibliography ----------
+\printbibliography
+
+\end{document}

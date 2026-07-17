@@ -1,0 +1,16 @@
+# muLifetime run macro (batch mode)
+
+# Optional: set number of worker threads (only applies in MT build)
+#/run/numberOfThreads 8
+
+/control/verbose 1
+/run/verbose 1
+/event/verbose 0
+/tracking/verbose 0
+
+# Initialize kernel
+/run/initialize
+
+# Run events (your PrimaryGeneratorAction supplies mu+)
+#/run/beamOn 100
+/run/beamOn 5000000

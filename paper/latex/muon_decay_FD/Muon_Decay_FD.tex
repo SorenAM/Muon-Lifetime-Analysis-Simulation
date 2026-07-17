@@ -1,0 +1,90 @@
+\documentclass[tikz,border=8pt]{standalone}
+
+\usepackage[compat=1.1.0]{tikz-feynman}
+
+\begin{document}
+
+\begin{tikzpicture}
+
+% Optional spacetime axes
+\draw[->, gray] (-0.4,-0.5) -- (-0.4,3.6) node[above] {\(t\)};
+\draw[->, gray] (-0.4,-0.5) -- (8.9,-0.5) node[right] {\(x\)};
+
+\begin{feynman}
+
+% Main vertex positions
+\vertex (mu)   at (0.0,0.0);
+\vertex (v1)   at (2.6,0.0);
+
+% First decay daughter from the muon vertex
+\vertex (numu) at (5.1,2.2);
+
+% W+ propagates forward in time and to the right
+\vertex (v2)   at (5.3,1.0);
+
+% Daughters from W+ vertex, both to the right and forward in time
+\vertex (nue)  at (8.4,2.2);
+\vertex (ep)   at (8.4,0.25);
+
+\diagram*{
+  (mu) -- [anti fermion] (v1),
+  (v1) -- [anti fermion] (numu),
+  (v1) -- [boson, edge label'=\(W^+\)] (v2),
+  (v2) -- [fermion] (nue),
+  (v2) -- [anti fermion] (ep),
+};
+
+\end{feynman}
+
+% Labels
+\node[anchor=east]       at (mu)   {\(\mu^+\)};
+\node[anchor=south west] at (numu) {\(\overline{\nu}_{\mu}\)};
+\node[anchor=south west] at (nue)  {\(\nu_e\)};
+\node[anchor=north west] at (ep)   {\(e^+\)};
+
+\end{tikzpicture}
+
+\begin{tikzpicture}
+
+% Interaction label in the top-left corner
+\node[anchor=north west] at (-0.6,3.35)
+  {\(\mu^\pm \to e^\pm + \nu + \overline{\nu}\)};
+
+% time axis
+\draw[->, gray] (-0.4,-0.5) -- (8.9,-0.5) node[right] {\(t\)};
+
+\begin{feynman}
+
+% Main vertex positions
+\vertex (mu)   at (0.0,0.0);
+\vertex (v1)   at (2.6,0.0);
+
+% First decay daughter from the muon vertex
+\vertex (numu) at (5.1,2.2);
+
+% W propagates forward in time and to the right
+\vertex (v2)   at (5.3,1.0);
+
+% Daughters from W vertex
+\vertex (nue)  at (8.4,2.2);
+\vertex (ep)   at (8.4,0.25);
+
+\diagram*{
+  (mu) -- [fermion] (v1),
+  (v1) -- [fermion] (numu),
+  (v1) -- [boson, edge label'=\(W^\pm\)] (v2),
+  (v2) -- [fermion] (nue),
+  (v2) -- [fermion] (ep),
+};
+
+\end{feynman}
+
+% Labels
+\node[anchor=east]       at (mu)   {\(\mu^\pm\)};
+\node[anchor=south west] at (numu) {\(\nu\)};
+\node[anchor=south west] at (nue)  {\(\overline{\nu}\)};
+\node[anchor=north west] at (ep)   {\(e^\pm\)};
+
+\end{tikzpicture}
+
+\end{document}
